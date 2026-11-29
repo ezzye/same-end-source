@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {build} from 'esbuild';
+const built=await build({entryPoints:['src/programme-status.ts'],bundle:true,platform:'node',format:'esm',write:false});
+const {soundControlCopy}=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].contents).toString('base64'));
+test('recorded sound owner and pending request retain one global preference',()=>{for(const state of [{owner:'video',pending:null},{owner:null,pending:'video'}]){assert.equal(soundControlCopy(state,true).label,'Mute sound');assert.equal(soundControlCopy(state,false).label,'Enable sound');assert.match(soundControlCopy(state,true).note,/clip sound/);assert.match(soundControlCopy(state,true).note,/whole stream/)}});
+test('blocked sound offers retry without claiming a muted video',()=>{const result=soundControlCopy({owner:'live',pending:null,blocked:'video'},true);assert.equal(result.label,'Enable sound');assert.match(result.note,/blocked.*retry/i);assert.doesNotMatch(result.note,/video stays muted/i)});

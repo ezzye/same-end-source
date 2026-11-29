@@ -1,0 +1,990 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="same-end-control-origin" content=""><meta name="color-scheme" content="light dark"><link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48"><link rel="manifest" href="/app.webmanifest"><link rel="apple-touch-icon" href="/icons/app-180.png"><meta name="theme-color" content="#1b1b20"><title>Same End · Share a tab. Watch together.</title><meta name="description" content="Share moments from a browser tab with friends in a watch room. Open a link, watch and post your take."><meta property="og:type" content="website"><meta property="og:url" content="https://www.sameend.com/"><meta name="twitter:card" content="summary_large_image"><meta property="og:site_name" content="Same End"><meta property="og:title" content="Same End · Watch together"><meta property="og:description" content="Open a Same End room in your browser to watch shared moments and join the conversation."><meta property="og:image" content="https://www.sameend.com/photos/listening-room-960.webp"><style>
+[hidden]{display:none!important}
+:root{font-family:system-ui,sans-serif;color:#172e2a;background:#f4f1e9;--paper:#fffef9;--border:#cad8d0;--green:#14664f}*{box-sizing:border-box}body{max-width:1040px;margin:auto;padding:25px;line-height:1.55}header{display:flex;justify-content:space-between;gap:20px;align-items:center;border-bottom:1px solid var(--border);padding:0 0 18px}h1{font:600 38px/1.1 Georgia,serif;margin:8px 0}h2{font-size:19px;margin:0 0 12px}.brand{font-size:12px;letter-spacing:.14em;font-weight:750}p{margin:10px 0}button,input,select{font:inherit}button{background:var(--green);color:#fff;border:1px solid var(--green);border-radius:8px;padding:11px 17px;cursor:pointer;margin:4px 7px 4px 0}button.secondary{background:transparent;color:var(--green)}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d99a2b;outline-offset:3px}section{background:var(--paper);border:1px solid var(--border);border-radius:13px;padding:23px;margin-top:22px}label{display:block;margin:12px 0}input[type=text]{width:100%;padding:10px;border:1px solid var(--border);border-radius:6px;background:var(--paper);color:inherit}.small{font-size:13px;color:#536761}.notice{padding:13px 16px;border-left:4px solid var(--green);background:#e7efe5;border-radius:0 7px 7px 0}.error{border-color:#ad5a25;background:#fff0df}video{width:100%;max-height:66vh;background:#132721;border-radius:8px;display:block}#preview{max-width:330px;max-height:185px;margin-top:15px}.actions{display:flex;flex-wrap:wrap;align-items:center}.status-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}.status-grid p{font-size:14px;margin:4px 0}summary{cursor:pointer;font-weight:600}pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}.hidden{display:none!important}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}#room-timeline{max-height:55vh;overflow-y:auto;padding:0 0 0 1.6rem;overflow-anchor:none}#room-timeline li{padding:8px 0;border-bottom:1px solid var(--border);overflow-wrap:anywhere}#room-timeline button[aria-disabled="true"]{opacity:.5;cursor:default}#room-status{max-width:260px;text-align:right}footer{margin:25px 0;color:#536761;font-size:13px}@media(max-width:650px){body{padding:18px}header{display:block}h1{font-size:31px}#room-status{text-align:left}.status-grid{grid-template-columns:1fr}section{padding:18px}}@media(prefers-color-scheme:dark){:root{color:#e5eee7;background:#12221e;--paper:#192e26;--border:#365447;--green:#8bd3aa}.small,footer{color:#b0c6b6}.notice{background:#24402d}.error{background:#3b2b1a}button{color:#10261a}}
+.clip-context{margin:12px 0;padding:12px 16px;border-left:4px solid var(--green);background:var(--paper)}.clip-context p{margin:5px 0}.watch-stage{margin:20px 0;padding:18px;border:1px solid var(--border);border-radius:10px}.watch-stage select{margin-left:.4em;padding:8px;max-width:100%}.watch-stage video{margin:12px 0}.clip-picture{max-width:100%;height:auto;border-radius:8px} details{margin:12px 0} summary:focus-visible{outline:3px solid #d99a2b;outline-offset:3px} #room-timeline strong{display:inline-block;margin-right:.25em}figure{margin:1rem 0}
+body.room-story #privacy-notice{display:none}
+body.room-story header{padding-bottom:8px;gap:8px}
+body.room-story h1{font-size:27px;margin:3px 0}
+body.room-story #room-status{margin:2px 0}
+body.room-story #viewer-panel{padding:8px 12px;margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+body.room-story #viewer-panel.hidden{display:none!important}
+body.room-story #viewer-title{font-size:16px;margin:0}
+body.room-story #viewer-panel #rejoin{margin:0;padding:7px 10px}
+body.room-story #session-panel{margin-top:8px;padding:12px}
+body.room-story .status-grid{display:flex;flex-wrap:wrap;gap:8px 18px}
+body.room-story .status-grid p{margin:0}
+body.room-story #match-panel{margin:6px 0}
+body.room-story #match-context section{margin:4px 0;padding:8px}
+body.room-story #match-status{margin:4px 0}
+body.room-story #match-refresh{padding:6px 10px;margin:2px 0}
+body.room-story .clip-context{margin:12px 0;padding:12px 16px;border-left:4px solid var(--green);background:var(--paper)}.clip-context p{margin:5px 0}.watch-stage{margin:8px 0;padding:10px}
+body.room-story .watch-stage h2{margin:0 0 5px}
+body.room-story .watch-stage label{margin:4px 0}
+body.room-story .watch-stage button{padding:8px 11px}
+body.room-story .watch-stage video{margin:6px 0}
+@media(max-width:650px){body.room-story{padding:12px}body.room-story .brand{font-size:10px}body.room-story h1{font-size:24px}body.room-story #session-panel{padding:10px}body.room-story #watch-mode{margin-left:0}}
+
+/* A single stream: legacy casting controls are retained for old invitations. */
+.legacy-controls,.compat-control{display:none}
+body.legacy-room .legacy-controls{display:block}
+:root{color-scheme:light;--paper:#fff;--border:#d8e2da;--green:#14543d;color:#172b20;background:#f2f5ef}
+body{max-width:900px;padding:16px;line-height:1.5}.small,footer{color:#536761}.notice{background:#e7efe5}.error{background:#fff0df}button{color:#fff}
+header{background:#103d2c;color:#fff;border:0;border-radius:12px;padding:18px;margin-bottom:14px}
+header .brand{color:#e6d765}header h1{font-size:30px}header #room-status{color:#e4eee7}
+section{padding:16px;margin-top:14px}button{padding:9px 13px}button.secondary{color:#14543d}
+.watch-stage{margin:10px 0;padding:10px}.stream-toolbar{gap:4px}.stream-toolbar button{margin:2px}
+#watch-stage{background:#fff;border:0;padding:6px 0;margin:6px 0}#story-capture-bar{z-index:6}#stream-status{font-size:.9rem;margin:6px 0}#watch-usage{margin:8px 0 0}#clip-player-parking:empty{display:none}#clip-player,#clip-audio-player{scroll-margin-block:2px}
+#session-panel.media-following{overflow-anchor:none}
+#session-panel.reader-anchoring #room-timeline{overflow-anchor:none}
+#session-panel.reader-anchoring .reader-anchor-excluded{overflow-anchor:none}
+#room-timeline{list-style:none;padding:0;max-height:none;overflow:visible}
+#room-timeline li.story-card{background:#fff;border:1px solid #d8e2da;border-radius:12px;margin:10px 0;padding:14px;overflow-wrap:anywhere;box-shadow:0 2px 7px #153c2b0d}
+.story-card .card-header{background:transparent;color:#172b20;border-radius:0;padding:0 0 8px;margin:0 0 8px;border-bottom:2px solid #f0d250}.card-header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.card-kind{font-size:.78rem;font-weight:750;letter-spacing:.04em;color:#14543d}.card-body{line-height:1.6}.card-media{margin:10px 0}.story-card strong,.story-card .card-label{color:#14543d}.story-card .card-accent{color:#806900}
+.story-card video,.story-card .clip-picture,.card-media img{display:block;width:100%;max-width:100%;aspect-ratio:16/9;object-fit:contain;background:#10251b;border-radius:8px}
+.story-card .clip-picture[hidden]{display:none}
+.story-card p{line-height:1.55}.story-card[data-entry-type="transcript"] p,.story-card .transcript-text{font-size:1rem;line-height:1.65}
+.transcript-gap:not([hidden]){display:block}
+.story-card[data-entry-type="clip"] .card-media,.story-card[data-entry-type="replay"] .card-media{position:relative}.video-placeholder{position:relative;aspect-ratio:16/9;margin:0;background:#19372b;overflow:hidden}.video-placeholder img{width:100%;height:100%;object-fit:cover}.video-placeholder figcaption{display:none}.card-media-active #clip-playback{position:static;padding:10px 12px;background:#edf3ed;color:#172b20;border:1px solid #9db4a4;border-radius:0 0 8px 8px}.card-media-active #clip-playback .small{color:#304b3b}.card-media-active #clip-playback button.secondary{color:#14543d;border-color:#3d6952}.card-media-active>.video-placeholder{display:none}.card-media-active #clip-player{position:relative;width:100%;height:auto;aspect-ratio:16/9;max-height:none;object-fit:contain;margin:0}.card-media-active #clip-playback:fullscreen{position:fixed;background:#10251b;color:#fff}.card-media-active #clip-playback:fullscreen .small,.card-media-active #clip-playback:fullscreen button.secondary,.card-media-active #clip-playback:fullscreen .clip-context strong{color:#fff}.card-media-active #clip-playback:fullscreen .clip-context{background:#1d392c;color:#fff}.card-media-active #clip-playback:fullscreen video{position:relative;height:auto;max-height:70vh}#clip-playback video{width:100%;aspect-ratio:16/9;object-fit:contain}#clip-playback p:empty{display:none} #clip-playback:fullscreen,#audio-playback:fullscreen{background:#10251b;color:#fff;padding:1rem;overflow:auto}#clip-playback:fullscreen video{max-height:70vh}
+#clip-player-parking #clip-playback,#audio-player-parking #audio-playback{display:none}
+.story-card audio{display:block;width:100%;margin:12px 0}.story-card audio[hidden]{display:none}.card-media-active>button[data-action="listen"]{display:none!important}
+.connection-summary{margin:4px 0}#room-feed{margin-top:16px}
+@media(max-width:650px){body,body.room-story{padding:10px}header{padding:14px}header h1,body.room-story h1{font-size:24px}section,body.room-story #session-panel{padding:12px}#room-timeline li.story-card{padding:12px}.stream-toolbar button{padding:8px 10px}}
+
+/* Night match theme (ADR-035). A visual layer over the rules above: ids, data
+   attributes, controls and wording stay as they are. Fonts are served from this
+   origin only (see font-assets.mjs). */
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/atkinson-hyperlegible-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/atkinson-hyperlegible-latin-400-italic.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/atkinson-hyperlegible-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/barlow-condensed-latin-800-normal.woff2) format('woff2')}
+:root{color-scheme:dark;--pitch:#0c2a1e;--dugout:#133d2c;--touchline:#2a5a44;--turf:#1d4a36;--floodlight:#f2f4ea;--soft:#cfdcd3;--muted:#9fb8a9;--chalk:#e8eedf;--chalk-ink:#0c2a1e;--signal:#8fe0b0;--programme:#e8c97a;--home:#c8201b;--away:#2648b8;--paper:var(--dugout);--border:var(--touchline);--green:var(--signal);--body:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif;--cond:'Barlow Condensed','Arial Narrow',system-ui,sans-serif;font-family:var(--body);color:var(--floodlight);background:var(--pitch)}
+body,body.room-story{max-width:1240px;padding:12px 16px 24px;background:var(--pitch);color:var(--floodlight);font-family:var(--body);line-height:1.5}
+.small,footer,.muted{color:var(--muted)}
+a{color:var(--floodlight)}
+h1,h2{color:var(--floodlight)}
+h2{font-size:17px}
+button{background:var(--floodlight);color:var(--pitch);border:1px solid var(--floodlight);border-radius:22px;min-height:44px;padding:0 18px;font-weight:700}
+button.secondary,body.room-story .watch-stage button.secondary{background:transparent;color:var(--floodlight);border-color:var(--touchline);font-weight:400}
+button.secondary:hover{background:var(--dugout)}
+button:disabled,button[aria-disabled="true"]{opacity:.45}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+input[type=text],input[type=number],input:not([type]),textarea,select,.match-context input,.match-context textarea{background:var(--pitch);color:var(--floodlight);border:1px solid var(--touchline);border-radius:8px;min-height:44px;padding:8px 12px;font:inherit}
+input[type=checkbox]{accent-color:var(--signal);width:20px;height:20px;vertical-align:-4px;margin-right:8px}
+details>summary{min-height:36px;display:flex;align-items:center;gap:6px;color:var(--soft);font-weight:700}
+details>summary::-webkit-details-marker{color:var(--muted)}
+section{background:transparent;border:1px solid var(--touchline);border-radius:10px;color:var(--floodlight)}
+.notice{background:var(--dugout);border-left:0;border-radius:8px;color:var(--soft)}
+.error{background:#3b2414;color:#ffd9c2}
+pre{color:var(--soft)}
+hr{border:0;border-top:1px solid var(--touchline);margin:20px 0}
+footer{border-top:1px solid var(--touchline);padding-top:14px}
+
+.selected-share{max-width:min(92vw,560px);max-height:90vh;overflow:auto;background:#172129;color:#fff;border:1px solid #7b8d99;border-radius:12px;padding:20px}.selected-share::backdrop{background:#000b}.selected-share h2{color:#fff}.selected-share label,.selected-share textarea{display:block;width:100%}.selected-share button{margin:4px}.selected-share [data-share-caption]{overflow-wrap:anywhere}.selected-share [data-share-caption]{white-space:pre-wrap}.share-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.share-actions button{margin:0;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #7b8d99;background:transparent;color:#fff}.share-actions button.share-primary{background:#fff;color:#172129;border-color:#fff;font-weight:700;flex:1 1 100%;min-height:52px;font-size:1.05rem}
+/* Header: the room, then the sharer's score. */
+header,body.room-story header{background:transparent;color:var(--floodlight);border:0;border-bottom:1px solid var(--touchline);border-radius:0;padding:6px 0 12px;margin-bottom:10px}
+header .brand{display:flex;align-items:center;gap:8px;color:var(--soft);font-size:12px;letter-spacing:.06em}
+.brand-bars{display:inline-flex;align-items:flex-end;gap:3px}
+.brand-bars i{display:block;width:5px;border-radius:2px;background:var(--signal)}
+.brand-bars i:nth-child(1){height:12px}.brand-bars i:nth-child(2){height:18px}.brand-bars i:nth-child(3){height:9px}
+header h1,body.room-story h1{font-family:var(--cond);font-weight:800;font-size:40px;line-height:.95;letter-spacing:-.5px;margin:8px 0 0}
+body.room-story header h1{font-size:26px}
+header #room-status{color:var(--muted)}
+.scoreboard{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:2px 12px;background:var(--pitch);border-bottom:1px solid var(--touchline);padding:10px 0 8px;margin:0 0 12px}
+@media(min-width:1100px) and (min-height:700px){.scoreboard{position:sticky;top:0;z-index:5}}
+.sb-team{font-family:var(--cond);font-weight:700;font-size:22px;line-height:1.05;overflow-wrap:anywhere;padding-bottom:6px;border-bottom:5px solid var(--away)}
+.sb-home{text-align:right;border-image:repeating-linear-gradient(90deg,var(--home) 0 9px,var(--floodlight) 9px 18px) 5}
+.sb-goals{font-family:var(--cond);font-weight:800;font-size:46px;line-height:.85;font-variant-numeric:tabular-nums;padding-bottom:4px}
+.sb-meta{grid-column:1/-1;text-align:center;font-size:12px;color:var(--muted);margin-top:4px}
+
+/* Room: the stream first; controls in a rail beside it on wide screens and
+   below it on phones. The sharer's controls come first on narrow screens. */
+body.room-story #session-panel{background:transparent;border:0;padding:0;margin-top:0}
+.room-main,.room-rail{min-width:0}
+.room-rail>*{margin-top:14px}
+.room-rail section,.room-rail #clips-panel,.room-rail #match-panel{border-radius:10px}
+body.room-story #viewer-panel,body.room-story #host-panel{border-color:var(--touchline)}
+body.room-host #session-panel{display:flex;flex-direction:column}
+body.room-host .room-rail{order:-1}
+@media(min-width:1100px){
+  body.room-story #session-panel,body.room-host #session-panel{display:grid;grid-template-columns:minmax(0,1fr) 360px;column-gap:32px;align-items:start}
+  body.room-story .room-main{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-self:stretch}
+  body.room-story .room-main>#room-feed{flex:1}
+  body.room-story .room-rail{grid-column:2;grid-row:1;order:0;padding-right:4px}
+  body.room-host #session-panel{grid-template-columns:400px minmax(0,1fr)}
+  body.room-host .room-rail{grid-column:1}
+  body.room-host .room-main{grid-column:2}
+}
+#match-panel{background:var(--dugout);border-radius:10px;padding:12px 14px}
+#match-panel .match-context section{border:0;padding:0;margin:0}
+.match-context fieldset{border:1px solid var(--touchline);border-radius:8px}
+.match-context legend{color:var(--soft);font-weight:700;padding:0 6px}
+.match-context .match-error{color:#ffb4a8}
+#clips-panel{background:var(--dugout);border-radius:10px;padding:14px}
+body.room-story:not(.room-host) #clips-panel{background:transparent;padding:0}
+#clips-panel h2{font-family:var(--cond);font-weight:700;font-size:24px;margin:0 0 6px}
+#story-capture-bar{background:var(--home);color:#fff;padding:10px 14px;border-radius:8px}
+#story-capture-bar button.secondary{color:#fff;border-color:#fff}
+
+/* Stream toolbar */
+#watch-stage,body.room-story #watch-stage{background:transparent;border:0;padding:4px 0;margin:0 0 6px}
+.stream-toolbar{display:flex;flex-wrap:wrap;gap:8px}
+#stream-primary-controls{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(var(--stream-controls-bottom,8px),calc(var(--se-tabs-clearance) + 8px));z-index:6;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;width:max-content;max-width:calc(100vw - 16px);padding:6px;background:var(--dugout);border:1px solid var(--touchline);border-radius:10px;box-shadow:0 4px 18px #0008}
+#stream-primary-controls[data-flow="true"]{position:static;box-shadow:none}
+#stream-primary-controls button{margin:0}
+#stream-primary-controls #stream-sound-choice-jump{flex-basis:100%;min-height:48px;background:var(--signal);color:var(--pitch);border-color:var(--signal);font-weight:700;white-space:normal}
+body:has(#room-composer :is(input:focus,textarea:focus,[contenteditable="true"]:focus)) #stream-primary-controls{visibility:hidden}
+@media(max-height:320px){#stream-primary-controls{position:static;box-shadow:none}}
+.stream-toolbar button{margin:0}
+#stream-sound[aria-pressed="false"]{background:var(--floodlight);color:var(--pitch);border-color:var(--floodlight);font-weight:700}
+#stream-status{color:var(--soft)}
+.stream-help{margin:4px 0}
+#room-feed h2{font-family:var(--cond);font-weight:700;font-size:24px;margin:6px 0 2px}
+#room-stream>p.small{margin:2px 0}
+#chat-status{font-size:13px;color:var(--muted)}
+.delivery-hold-note{margin:8px 0;color:var(--soft);font-size:13px}
+
+/* The card stream: every card hangs off a spine of times. Shape tells you the type. */
+#room-timeline li.story-card[aria-current="true"]{outline:2px solid var(--green);outline-offset:3px}
+#room-timeline{position:relative}
+#room-timeline{--spine:64px}
+#room-timeline li.story-card{position:relative;background:transparent;border:0;border-radius:0;box-shadow:none;margin:0;padding:0 0 22px var(--spine);color:var(--floodlight)}
+#room-timeline li.story-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:calc(var(--spine) - 10px);box-sizing:border-box;padding:2px 8px 0 0;white-space:nowrap;border-right:2px solid var(--touchline);text-align:right;font-family:var(--cond);font-weight:700;font-size:17px;line-height:1.1;color:var(--soft);font-variant-numeric:tabular-nums}
+#room-timeline .stream-time{position:absolute;left:0;top:0;width:calc(var(--spine) - 10px);padding:2px 8px 0 0;box-sizing:border-box;text-align:right;font-family:var(--cond);font-weight:700;font-size:12px;line-height:1.1;color:var(--soft);font-variant-numeric:tabular-nums}
+#room-timeline li[data-time-source="arrived"] .stream-time{color:var(--muted)}
+#room-timeline li[data-chat-continuation="true"] .stream-time,#room-timeline li[data-moment="part"] .stream-time{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
+.story-card .card-header{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;border:0;padding:0;margin:0 0 6px;color:var(--floodlight);background:transparent}
+.story-card .card-kind{font-size:12px;font-weight:700;letter-spacing:0;color:var(--muted)}
+.story-card strong,.story-card .card-label{color:var(--floodlight)}
+.story-card .card-accent{color:var(--programme)}
+.story-card .card-body{line-height:1.5}
+.story-card p{margin:6px 0}
+.story-card details{margin:6px 0}
+.story-card details>summary{font-size:13px;font-weight:400;min-height:32px}
+.story-card button{min-height:40px;padding:0 14px;margin:4px 6px 4px 0;background:transparent;color:var(--floodlight);border-color:var(--touchline);font-weight:400}
+.story-card button[data-action="play"],.story-card button[data-action="listen"]{background:var(--floodlight);color:var(--pitch);border-color:var(--floodlight);font-weight:700}
+.story-card small,.story-card .small{color:var(--muted)}
+.card-media{margin:8px 0}
+.story-card video,.story-card .clip-picture,.card-media img{border-radius:10px;background:#091d15}
+.card-media,.story-card[data-entry-type="image"] .card-body{max-width:640px}
+#clip-player,#clip-audio-player{scroll-margin-top:0}
+
+/* Moments: video, picture and sound cards share the rounded media shape. */
+.story-card[data-entry-type="clip"] .card-header strong,.story-card[data-entry-type="replay"] .card-header strong{font-family:var(--cond);font-weight:700;font-size:21px;line-height:1.1}
+.story-card[data-entry-type="clip"] .card-time{display:block;width:100%;font-size:12px;color:var(--muted)}
+.arrival-chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0}
+.arrival-chip{border:1px solid var(--touchline);border-radius:999px;padding:3px 8px;font-size:12px;line-height:1.3;color:var(--soft)}
+.arrival-chip[data-state="here"]{border-color:var(--signal);color:var(--signal)}
+.arrival-chip[data-state="reported"]{border-color:var(--programme);color:var(--programme)}
+.story-card[data-entry-type="replay"] .card-body{border:1px solid var(--touchline);border-radius:10px;padding:10px}
+.story-card[data-entry-type="replay"] .card-kind{color:var(--programme)}
+.story-card[data-entry-type="image"] .card-kind,.story-card[data-entry-type="audio"] .card-kind{color:var(--muted)}
+.story-card[data-entry-type="audio"] .card-media{display:flex;align-items:center;gap:10px;background:var(--dugout);border-radius:26px;padding:4px 6px}
+.story-card[data-entry-type="audio"] .card-media button{margin:0}
+.story-card[data-entry-type="audio"] audio{margin:6px 0}
+
+/* One moment (ADR-035 step 2): a clip's own picture and sound cards that follow it
+   directly are drawn as compact parts of its card. They remain separate entries. */
+#room-timeline li.story-card[data-moment="head"]{padding-bottom:6px}
+#room-timeline li.story-card[data-moment="part"]{padding-bottom:6px}
+#room-timeline li.story-card[data-moment="part"]::before{content:''}
+#room-timeline li.story-card[data-moment]+li.story-card:not([data-moment="part"]){margin-top:16px}
+.story-card[data-moment="part"] .card-header{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
+.story-card[data-moment="part"] .card-body::before{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.story-card[data-moment="part"][data-entry-type="image"] .card-body::before{content:'Picture from this moment'}
+.story-card[data-moment="part"][data-entry-type="audio"] .card-body::before{content:'Sound from this moment'}
+.story-card[data-moment="part"][data-entry-type="image"] .card-body{max-width:640px}
+.story-card[data-moment="part"][data-entry-type="image"] .clip-picture{width:180px;height:auto;aspect-ratio:16/9;object-fit:cover}
+.story-card[data-moment="part"][data-entry-type="image"] .card-body>p:empty{display:none}
+.story-card[data-moment="part"] details{margin:2px 0}
+
+/* Transcript: a speech bubble, heard on the shared stream. */
+.story-card[data-entry-type="transcript"] .card-body{background:var(--dugout);border-radius:4px 14px 14px 14px;padding:10px 14px}
+.story-card[data-entry-type="transcript"] .transcript-excerpt p{font-style:italic;color:#e3eadf;margin:2px 0 6px}
+/* Source words an Editor post cites: an edge marker only. No opacity, size or spacing change, so the words stay as readable as any others and nothing moves. */
+.story-card[data-entry-type="transcript"][data-cited="true"] .card-body{box-shadow:inset 3px 0 0 var(--border)}
+.story-card[data-entry-type="transcript"] .transcript-excerpt strong::after{content:" · cited by an Editor post";visibility:hidden}
+.story-card[data-entry-type="transcript"] .transcript-excerpt[data-cited="true"] strong::after{visibility:visible}
+.story-card[data-entry-type="transcript"] .transcript-excerpt strong{font-family:var(--body);font-size:12px;font-weight:400;color:var(--muted)}
+.story-card[data-entry-type="transcript"] .card-header strong{font-size:12px;font-weight:400;color:var(--muted)}
+.story-card[data-entry-type="transcript"] .transcript-gap{color:var(--muted)}
+
+/* AI commentary: the only light card, so it never passes as a person. The chalk
+   is painted on the card itself, beside the time spine. */
+#room-timeline li.story-card[data-entry-type="commentary"]{padding:12px 16px 34px calc(var(--spine) + 14px);background:linear-gradient(var(--chalk),var(--chalk)) var(--spine) 0/calc(100% - var(--spine)) calc(100% - 22px) no-repeat;color:var(--chalk-ink)}
+#room-timeline li.story-card[data-entry-type="commentary"]::before{color:var(--soft)}
+.story-card[data-entry-type="commentary"] .card-header .card-kind{color:var(--chalk-ink)}
+.story-card[data-entry-type="commentary"] .card-header strong{font-size:12px;font-weight:400;color:#3c5a4b}
+.story-card[data-entry-type="commentary"] p.card-body{font-size:16px;color:var(--chalk-ink)}
+.story-card[data-entry-type="commentary"] p.small{color:#3c5a4b;font-size:12px}
+.story-card[data-entry-type="commentary"] details>summary{color:#2f4a3c}
+.story-card[data-entry-type="commentary"] details p{color:var(--chalk-ink)}
+.story-card[data-entry-type="commentary"] button{background:transparent;color:#2f4a3c;border-color:#9fb3a3;font-weight:400}
+/* Live-desk Editor posts: a headline above the copy, with key moments set larger. The AI label stays in the card header. */
+.story-card[data-entry-type="commentary"] p.card-headline{margin:2px 0 6px;font:800 22px/1.1 var(--cond);letter-spacing:.01em;color:var(--chalk-ink)}
+.story-card[data-entry-type="commentary"][data-significance="3"] p.card-headline{font-size:28px;text-transform:uppercase}
+.story-card[data-entry-type="commentary"][data-editor-kind="explainer"] p.card-body{font-style:italic}
+.story-card[data-entry-type="commentary"][data-background="wikipedia"] p.card-body{font-style:normal;border-left:3px solid currentColor;padding-left:10px}
+.story-card .background-source{clear:both}
+.editor-share-picture{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.editor-share-picture a{margin-right:8px}
+.story-card .background-source a{display:block;color:inherit;font-weight:600;text-decoration:underline}
+.story-card img.background-picture:not([hidden]){display:block;float:left;width:auto;max-width:clamp(76px,26%,145px);height:auto;max-height:110px;object-fit:contain;margin:5px 12px 6px 0;border-radius:6px}
+.story-card[data-entry-type="commentary"][data-hot-take="true"] p.card-body{font-style:italic}
+.story-card[data-entry-type="commentary"][data-editor-kind="quote"] p.card-body{font-style:italic;border-left:3px solid currentColor;padding-left:10px}
+.story-card[data-entry-type="commentary"][data-editor-kind="quote"] p.card-body::before{content:"\201C"}.story-card[data-entry-type="commentary"][data-editor-kind="quote"] p.card-body::after{content:"\201D"}
+#story-so-far{margin:0 0 10px;padding:8px 12px;border:1px solid var(--touchline);border-radius:10px;font:400 15px/1.45 var(--body)}#story-so-far summary{cursor:pointer;font-weight:700}#story-so-far ol{margin:8px 0 4px;padding-left:20px}#story-so-far li{margin:2px 0}
+
+/* Sharer's score: a full-width band in the home colour. */
+#room-timeline li.story-card[data-match-kind="score"]{padding:12px 16px;margin:0 0 22px;background:var(--home);color:#fff}
+#room-timeline li.story-card[data-match-kind="score"]::before{display:none}
+#room-timeline li.story-card[data-match-kind="score"]>.stream-time{position:static;display:block;width:auto;padding:4px 0 0;text-align:left;color:#fff}
+#room-timeline li.story-card[data-match-kind="score"] small,#room-timeline li.story-card[data-match-kind="score"] .card-header .card-kind,#room-timeline li.story-card[data-match-kind="score"] .card-header strong,#room-timeline li.story-card[data-match-kind="score"] .card-body{color:#fff;font-weight:400;font-size:13px}
+#room-timeline li.story-card[data-match-kind="score"]>strong{display:block;font-family:var(--cond);font-weight:800;font-size:32px;line-height:1.05;margin:4px 0;color:#fff}
+.story-card[data-match-kind="score"] .card-body{font-size:13px;margin:0}
+
+/* Sharer's note: a programme note. */
+.story-card[data-match-kind="editorial"] .card-header{border-top:2px solid var(--programme);padding-top:8px}
+.story-card[data-match-kind="editorial"] .card-kind{color:var(--programme)}
+.story-card[data-match-kind="editorial"]>strong{display:block;font-family:var(--cond);font-weight:700;font-size:24px;line-height:1.05}
+
+/* Chat: compact lines, no box, so clips are not drowned at a busy match. */
+#room-timeline li.story-card[data-entry-type="text"]{padding-bottom:10px}
+.story-card[data-entry-type="text"] .card-header{display:none}
+.story-card[data-entry-type="text"] p.card-body{margin:0;font-size:15px}
+.story-card[data-entry-type="text"] p.card-body small{font-size:12px;color:var(--muted)}
+.story-card[data-entry-type="text"] details{margin:0}
+.story-card[data-entry-type="text"] details>summary{min-height:28px;font-size:12px;color:var(--muted)}
+
+/* One persistent composer: above the stream on phones, beside it on desktops.
+   Its original in-flow space stays reserved while it sticks. */
+#room-stream{min-width:0}
+#room-feed .composer{position:sticky;top:calc(var(--composer-sticky-top,0px) + env(safe-area-inset-top,0px));z-index:7;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:end;background:var(--pitch);border:1px solid var(--touchline);border-radius:10px;padding:10px;margin:0 0 12px;box-shadow:0 4px 12px #0003}
+#room-feed .composer label{margin:0;font-size:12px;color:var(--muted);min-width:0}
+#room-feed .composer input{width:100%;min-width:0}
+#room-feed .composer .composer-name{grid-column:1/-1}
+#room-feed .composer .composer-name input{min-height:36px;padding:4px 10px}
+#room-feed .composer #chat-send{margin:0}
+@media(min-width:1100px){
+ #room-feed{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start}
+ #room-feed .composer{grid-column:1;grid-row:1;align-self:start;grid-template-columns:minmax(0,1fr);gap:10px;margin:0}
+ #room-feed .composer .composer-name{grid-column:1}
+ #room-feed .composer #chat-send{width:100%}
+ #room-stream{grid-column:2;grid-row:1}
+}
+/* Reserve the same in-flow space while the real control floats. */
+/* Naming a room (ADR-111). */
+.se-room-name{display:flex;flex-direction:column;gap:4px;flex:1 1 100%;max-width:460px;font-weight:600;font-size:14px}
+.se-room-name input{min-height:44px;font-size:16px}
+.se-room-name input[aria-invalid="true"]{outline:2px solid var(--signal);outline-offset:1px}
+.room-rename{display:flex;flex-wrap:wrap;align-items:end;gap:8px;margin:4px 0 8px}.room-rename[hidden]{display:none}
+.room-rename label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}.room-rename input{min-height:40px;min-width:min(22em,70vw)}.room-rename button{min-height:40px;margin:0}
+/* A listed room without a photo shows what it is for. */
+.directory-room-emblem{position:absolute;right:9%;top:50%;transform:translateY(-50%);font:700 clamp(44px,9vw,88px)/1 var(--cond);color:rgba(255,255,255,.88);text-shadow:0 2px 14px #0005;z-index:0}
+.directory-room-visual[data-emblem] .directory-room-mark{display:none}
+/* The feed in pages (ADR-109, ADR-110). Every post has a fixed place; a page is read from the top.
+   Cards take the theme's surface colours; the left edge says what kind of post it is. */
+body.room-story{--kind-video:var(--signal);--kind-picture:#3a9d9a;--kind-sound:#8a6fd6;--kind-words:var(--muted)}
+#room-timeline[data-grid]{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;overflow-anchor:none}
+#room-timeline[data-grid]>[data-grid-away]{display:none!important}
+#room-timeline[data-grid]>.grid-hold{flex:none;visibility:hidden;pointer-events:none;margin:0;padding:0;border:0}
+#room-timeline[data-grid]>.grid-hold[data-grid-waiting]{visibility:visible;border-radius:14px;border:1px dashed var(--touchline);background:linear-gradient(100deg,transparent 35%,color-mix(in srgb,var(--floodlight) 6%,transparent) 50%,transparent 65%) 0 0/300% 100%,var(--dugout);animation:grid-wait 1.8s linear infinite}
+@keyframes grid-wait{to{background-position:-300% 0,0 0}}
+/* A report that is still being written keeps its place and its height, so the page does not jump when the words arrive (ADR-114). */
+#room-timeline li[data-entry-type="commentary"][data-report-pending="true"]{min-height:27rem;border-style:dashed}
+#room-timeline li[data-entry-type="commentary"][data-report-pending="true"] p.card-body{color:var(--soft);font-style:italic}
+#room-timeline li[data-entry-type="commentary"][data-report-pending="true"] p.card-body::after{content:"";display:block;height:18rem;margin-top:12px;border-radius:8px;background:linear-gradient(100deg,transparent 35%,color-mix(in srgb,var(--floodlight) 10%,transparent) 50%,transparent 65%) 0 0/300% 100%,repeating-linear-gradient(to bottom,color-mix(in srgb,var(--floodlight) 9%,transparent) 0 .7rem,transparent .7rem 1.5rem);animation:grid-wait 1.6s linear infinite}
+#room-timeline li[data-entry-type="commentary"][data-report-pending="true"] button,#room-timeline li[data-entry-type="commentary"][data-report-pending="true"] details{display:none}
+/* A long report is folded to about the height its place was held at (ADR-115). */
+#room-timeline li[data-editor-kind="recap"] p.card-body,#room-timeline li[data-long-report] :is(p.card-body,p.kept-text){white-space:pre-wrap}
+#room-timeline li[data-long-report="folded"] :is(p.card-body,p.kept-text){max-height:19.5rem;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent);mask-image:linear-gradient(to bottom,#000 78%,transparent)}
+#room-timeline li button[data-action="report-more"]{display:block;margin:8px 0 0;padding:6px 12px;border:1px solid var(--touchline);border-radius:999px;background:transparent;color:var(--floodlight);font-weight:700}
+@media(prefers-reduced-motion:reduce){#room-timeline li[data-entry-type="commentary"][data-report-pending="true"] p.card-body::after{animation:none}}
+@media(prefers-reduced-motion:reduce){#room-timeline[data-grid]>.grid-hold{animation:none}}
+body.room-story #room-timeline[data-grid]>li.story-card.story-card{margin:0;padding:12px 14px 12px 58px;background:var(--dugout);border:1px solid var(--touchline);border-radius:14px;box-shadow:inset 4px 0 0 var(--kind-words),0 1px 2px #0000000f;min-width:0;max-width:100%;overflow-wrap:anywhere}
+body.room-story #room-timeline[data-grid]>li.story-card.story-card::before{left:14px;top:12px}
+body.room-story #room-timeline[data-grid] .stream-time{right:14px;top:13px}
+body.room-story #room-timeline[data-grid]>li.story-card.story-card[data-grid-kind="video"]{box-shadow:inset 4px 0 0 var(--kind-video),0 1px 2px #0000000f}
+body.room-story #room-timeline[data-grid]>li.story-card.story-card[data-grid-kind="picture"]{box-shadow:inset 4px 0 0 var(--kind-picture),0 1px 2px #0000000f}
+body.room-story #room-timeline[data-grid]>li.story-card.story-card[data-grid-kind="sound"]{box-shadow:inset 4px 0 0 var(--kind-sound),0 1px 2px #0000000f}
+/* Chat reads as conversation: no card, close together. */
+body.room-story #room-timeline[data-grid]>li[data-grid-kind="chat"].story-card{background:transparent;border-color:transparent;box-shadow:none;padding-top:6px;padding-bottom:6px}
+body.room-story #room-timeline[data-grid]>li[data-grid-kind="chat"]::before{top:6px}
+body.room-story #room-timeline[data-grid]>li[data-grid-kind="chat"] .stream-time{top:7px}
+body.room-story #room-timeline[data-grid]>li[data-moment="part"]{margin-top:-6px}
+/* Pictures and video sit in the same frame whether loaded or not, so arriving media never changes the page. */
+body.room-story #room-timeline[data-grid] :is(.kept-media:is(:has(>img),:has(>.kept-waiting)),.card-media:not(.card-media-active)>.video-placeholder),
+body.room-story #room-timeline[data-grid] .card-media[data-poster-reserved]:not(.card-media-active):not(:has(>.video-placeholder:not([hidden])))::before{width:100%;aspect-ratio:16/9;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;align-content:center;gap:8px;overflow:hidden;border-radius:10px;background:color-mix(in srgb,var(--pitch) 70%,#000);max-height:min(56vw,360px)}
+body.room-story #room-timeline[data-grid] .card-media[data-poster-reserved]::before{content:'';display:none}
+body.room-story #room-timeline[data-grid] :is(.kept-media>img,.video-placeholder img:not([hidden])){display:block;width:100%;height:100%;max-height:none;object-fit:contain}
+body.room-story #room-timeline[data-grid] .card-media>.video-placeholder.picture-expanded{aspect-ratio:auto;max-height:none}
+body.room-story #room-timeline[data-grid] .card-body:has(>.card-media-active)>button[data-action="picture"]{display:none}
+#room-timeline[data-grid] .kept-waiting{color:var(--muted);font-size:13px;border:0}
+/* Keep and Remove sit at the foot of a post in room every post leaves for them from the start, so adding them never moves the page or covers a button. */
+#room-timeline[data-grid]>li>:is(.kept-actions,.kept-here){position:absolute;right:10px;bottom:2px;margin:0;z-index:2}
+body.room-story #room-timeline[data-grid][data-post-tools]>li.story-card.story-card{padding-bottom:34px}
+:is(.kept-actions,.kept-here){display:flex;gap:10px;justify-content:flex-end;align-items:center;margin:2px 0 0}
+:is(.kept-actions,.kept-here) .post-tool{font-size:12px;padding:6px 2px}
+.kept-more{position:relative}.kept-more>summary{list-style:none;cursor:pointer;padding:6px 4px;font-size:12px;color:var(--muted)}.kept-more>summary::-webkit-details-marker{display:none}
+.kept-more[open]>.post-tool{position:absolute;right:0;bottom:100%;white-space:nowrap;background:var(--dugout);border:1px solid var(--touchline);padding:8px 10px;border-radius:10px;box-shadow:0 6px 24px #0004}
+body .post-tool[aria-pressed="true"]{color:var(--floodlight);text-decoration:none;font-weight:800}
+#stay-awake-row{display:flex;gap:.6rem;align-items:center;margin:.4rem 0}
+/* A clip reads top to bottom: what happened, the picture, then play. Details stay folded underneath. */
+body.room-story #room-timeline[data-grid] [data-entry-type="clip"] .card-body{display:flex;flex-flow:row wrap;align-items:center;gap:8px}
+body.room-story #room-timeline[data-grid] [data-entry-type="clip"] .card-body>*{margin:0}
+body.room-story #room-timeline[data-grid] [data-entry-type="clip"] .card-body>:is(p.small,details){flex-basis:100%}
+body.room-story #room-timeline[data-grid] [data-entry-type="clip"] .card-body>.card-media{flex-basis:100%;margin:2px 0}
+body.room-story #room-timeline[data-grid] .video-actions button:not([hidden]),body.room-story #room-timeline[data-grid] [data-entry-type="clip"] .card-body>button,body.room-story #room-timeline[data-grid] .kept-media>button{min-height:44px;margin:0;padding:0 12px;border-radius:999px;font-weight:700}
+body.room-story #room-timeline[data-grid] .video-actions button:not([hidden]){background:var(--u-btn,var(--signal));border:1px solid var(--u-btn,var(--signal));color:#19161a}
+body.room-story #room-timeline[data-grid] .video-actions button[data-action="play"]:not([hidden])::before{content:'▶  ';content:'▶  ' / ''}
+body.room-story #room-timeline[data-grid] :is([data-entry-type="clip"] .card-body>button,.kept-media>button){background:transparent;border:1px solid var(--touchline);color:var(--floodlight)}
+/* Post actions are quiet until wanted. */
+body.room-story #room-timeline[data-grid]>li.story-card.story-card>button,body.room-story #room-timeline[data-grid]>li.story-card.story-card>.inline-replies>button{min-height:30px;margin:8px 6px 0 0;padding:0 12px;border-radius:999px;border:1px solid var(--touchline);background:transparent;color:var(--muted);font-size:13px;font-weight:600}
+body.room-story #room-timeline[data-grid]>li>button:hover,body.room-story #room-timeline[data-grid]>li>.inline-replies>button:hover{color:var(--floodlight);border-color:var(--muted)}
+body.room-story #room-timeline[data-grid]>li>.inline-replies{display:inline-block;margin:0}
+body.room-story #room-timeline[data-grid]>li[data-grid-kind="chat"]>button,body.room-story #room-timeline[data-grid]>li[data-grid-kind="chat"]>.inline-replies>button{border-color:transparent;margin-top:2px;padding:0 8px}
+/* Page heading and the page list. The heading keeps its height from the start, so a second page appearing moves nothing. */
+.grid-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);align-items:center;gap:6px 14px;min-height:44px;margin:4px 0 12px}
+.grid-where{margin:0;min-width:0;min-height:1.2em;font:700 15px/1.2 var(--cond);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid-where:focus{outline:none}.grid-where:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+.grid-pager{display:flex;align-items:center;gap:4px}
+.grid-head .grid-pager[data-single]{visibility:hidden}
+.grid-pager+.grid-pager,#room-timeline+.grid-pager{justify-content:center;margin:18px 0 6px}
+.grid-numbers{display:flex;align-items:center;gap:4px;margin:0;padding:0;list-style:none}
+.grid-numbers li{margin:0;padding:0}
+.grid-gap{width:14px;text-align:center;color:var(--muted)}
+:is(.grid-number,.grid-step){position:relative;box-sizing:border-box;min-width:36px;height:36px;min-height:0;margin:0;padding:0 10px;border-radius:999px;border:1px solid var(--touchline);background:transparent;color:var(--floodlight);font:700 15px/1 var(--body);cursor:pointer}
+.grid-step{font-size:20px;padding:0 8px}
+.grid-step:disabled{opacity:.35;cursor:default}
+.grid-number:hover:not([aria-current]),.grid-step:hover:not(:disabled){background:color-mix(in srgb,var(--floodlight) 8%,transparent)}
+.grid-number[aria-current="page"]{background:var(--u-btn,var(--signal));border-color:var(--u-btn,var(--signal));color:#19161a}
+.grid-latest::before{content:'';position:absolute;left:50%;bottom:4px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor;opacity:.7}
+.grid-fresh{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--signal);color:#19161a;font:700 11px/18px var(--body)}
+@media(pointer:coarse){:is(.grid-number,.grid-step){min-width:42px;height:42px}}
+/* What is playing, on another page: a chip in the corner, never in the page. */
+.grid-playing{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(var(--se-tabs-clearance) + 8px);z-index:25;margin:0;padding:0 16px;min-height:44px;border-radius:999px;border:0;background:var(--u-btn,var(--signal));color:#19161a;font:700 14px/1 var(--body);box-shadow:0 6px 20px #0005}
+.grid-playing[hidden]{display:none}
+/* Lines above the feed keep their space, and a notice floats, so neither pushes the page down. */
+body.room-story #room-presence>span{display:block;min-height:1.55em}
+body.room-story #message.notice{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(var(--se-tabs-clearance) + var(--se-playing-space,0px) + 8px);z-index:30;margin:0 auto;max-width:640px;max-height:35dvh;overflow:auto;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+@media(max-width:519px){.grid-head{grid-template-columns:minmax(0,1fr);margin-bottom:10px}.grid-head .grid-pager{width:100%;justify-content:space-between}.grid-pager,.grid-numbers{gap:3px}.grid-gap{width:12px}.grid-pager :is(.grid-number,.grid-step){min-width:34px;padding-inline:5px}body.room-story #room-timeline[data-grid]>li.story-card.story-card{padding:10px 12px 10px 50px}body.room-story #room-timeline[data-grid]>li.story-card.story-card::before{left:10px}}
+@media(max-width:699px){#room-feed .composer{display:flex;flex-wrap:wrap;padding:8px}#room-feed .composer label{font-size:0;gap:0}#room-feed .composer label input{font-size:16px}#room-feed .composer .composer-name{flex:1 0 100%}#room-feed .composer .composer-text{flex:1 1 140px}#room-feed .composer #chat-send{flex:0 1 auto;max-width:100%}}
+@media(min-width:700px) and (max-width:1099px){#room-feed .composer{grid-template-columns:180px minmax(0,1fr) auto}#room-feed .composer .composer-name{grid-column:auto}}
+@media(max-width:650px){body,body.room-story{padding:8px 12px 20px}#room-timeline{--spine:58px}#room-timeline li.story-card::before{font-size:16px}.sb-team{font-size:19px}.sb-goals{font-size:40px}header h1{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* Orientation stays in normal flow; no extra overlay over cards or chat. */
+/* Playback panels use a local light palette; fullscreen inherits the room palette. */
+#programme-orientation,
+.card-media-active #clip-playback:not(:fullscreen){
+  color-scheme:light;
+  --pitch:#fff;
+  --dugout:#dce9de;
+  --touchline:#3d6952;
+  --floodlight:#172b20;
+  --soft:#304b3b;
+  --muted:#52695b;
+  --signal:#1d6a45;
+  --paper:#fff;
+  --chalk:#edf3ed;
+  --chalk-ink:#172b20;
+}
+.programme-orientation{border-left:3px solid #287449;padding:8px 12px;margin:12px 0;background:#edf3ed;color:#172b20;border-radius:0 6px 6px 0}.programme-orientation strong,.programme-orientation p{color:#172b20}#programme-orientation button.secondary{background:#fff;color:#14543d;border-color:#3d6952}#programme-orientation button.secondary:hover{background:#dce9de;color:#103f2e}
+.programme-orientation p{margin:4px 0}.programme-state{font-weight:750}.programme-orientation button{margin:7px 0}.programme-time{flex-basis:100%;font-size:13px;line-height:1.5;color:var(--soft,#52685d);margin:4px 0 10px}
+.directory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}.directory-card{padding:20px;border:1px solid var(--touchline,#577767);border-radius:12px;background:var(--panel,#10271f)}.directory-card h3{margin-top:8px}.directory-card p{white-space:pre-wrap;overflow-wrap:anywhere}.directory-card textarea,#directory-listing textarea{display:block;width:100%;min-height:80px;font:inherit}.directory-card form{margin-top:16px}.story-card[data-entry-type="commentary"] .card-body,.story-card .clip-editor-copy p{white-space:pre-line}.story-card .score-line{font-weight:700;font-size:.95rem;margin:2px 0 6px;letter-spacing:.01em}.story-card .clip-editor-copy{margin:6px 0 10px}.story-card .clip-editor-copy strong{display:block;font-size:1.05rem;margin-bottom:2px}.story-card .clip-editor-copy p{line-height:1.55;margin:2px 0 4px}.story-card[data-entry-type="transcript"][data-desk-read="true"] .card-body{padding:4px 14px;opacity:1}.story-card[data-entry-type="commentary"] .card-body{font-size:1.05rem;line-height:1.6}.directory-card a.directory-join{display:inline-block;background:var(--green);color:#fff;border:1px solid var(--green);border-radius:8px;padding:11px 17px;margin:8px 8px 0 0;text-decoration:none;font-weight:600}.directory-card a.directory-join[aria-disabled="true"]{opacity:.6;cursor:not-allowed}
+.directory-card button.directory-join{background:transparent;color:inherit;border:1px solid currentColor;border-radius:8px;padding:11px 17px;margin:8px 8px 0 0;font-weight:600}.directory-card button.directory-join:disabled{opacity:.6}
+#room-check-connections{min-height:44px;padding:6px 14px;margin:4px 0;font-size:.9rem}
+#room-reach{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--u-accent,#eb5e42);background:rgba(235,94,66,.08);max-width:44rem}#room-reach[hidden]{display:none}
+#room-join-requests{margin-top:8px;padding:8px 14px;border:0;border-radius:999px;background:var(--u-btn,#f27658);color:#211e22;min-height:44px;font-weight:700}
+#directory-requests .join-request{margin-top:12px;background:#fdfcf8;color:#211e22;border:1px solid #cfcabf}#directory-requests .join-request h3{margin:0 0 4px;color:inherit}.join-request-state{font-weight:700;font-size:.86rem}#directory-requests .join-request .social-share-heading{color:#4a454b;cursor:pointer}#directory-requests .join-request button[data-join-decision="approved"]{background:#211e22;color:#fff;border-color:#211e22;font-weight:700}#directory-requests .join-request button[data-join-decision="declined"]{background:transparent;color:#211e22;border:1px solid #8a8389}.join-request[data-join-request="pending"] .join-request-state{color:#a3341f}
+.directory-ask form>p{margin:12px 0 4px}.invite-send{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.directory-card button{margin:8px 8px 0 0}.social-share{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}.social-share button{display:inline-block;border:1px solid #b9c5cb;border-radius:999px;padding:8px 14px;text-decoration:none;font-weight:600;background:#f5f8f9;color:#172129}.social-share button:not(:disabled):hover,.social-share button:not(:disabled):focus-visible{background:#fff;color:#172129;border-color:#172129}.social-share button:focus-visible{outline:3px solid #e6a934;outline-offset:3px}.social-share button:disabled{background:#aebbc0;color:#34444b;border-color:#aebbc0;opacity:1;cursor:default}
+.social-share p{flex-basis:100%;margin:0}
+.post-link{color:inherit;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere;font-weight:600}.post-count{display:block;margin-top:2px;font:400 12px/1.4 var(--body);color:var(--muted)}.post-count[hidden]{display:none}
+.social-share .social-share-heading{margin-top:10px;font:700 12px/1.4 var(--body);letter-spacing:.06em;text-transform:uppercase;color:#b7c9d0}
+.social-share button[data-private-app]{background:#e3ece6;color:#172129;border-color:#9fb3a8;font-weight:700}
+.social-share button[data-next="true"]{background:#fff;color:#172129;border-color:#fff;font-weight:700}
+.social-share button[data-selected="true"]{background:#e3ece6;color:#34444b;border-color:#9fb3a8}
+/* Broadcast entry (ADR-042). Invitation links open the room directly behind a
+   matchday "tuning in" screen; in the room, the on-air panel, the swarm strip
+   and glossy media make the stream feel like television. Photos are real,
+   pinned and served from this origin (photo-assets.mjs). */
+:root{--plate:#08170fe6;--scrim:linear-gradient(180deg,#05110bcc 0%,#05110b33 28%,#05110b00 45%,#05110b99 70%,#05110bf2 100%);--photo-stadium:url(/photos/floodlit-stadium-960.webp);--photo-flags:url(/photos/supporters-flags-960.webp);--photo-crowd:url(/photos/behind-the-crowd-960.webp)}
+@media(min-width:1000px){:root{--photo-stadium:url(/photos/floodlit-stadium-1600.webp);--photo-flags:url(/photos/supporters-flags-1600.webp);--photo-crowd:url(/photos/behind-the-crowd-1600.webp)}}
+body.tuning-in{overflow:hidden}
+body.invite-failed>header,body.invite-failed #privacy-notice,body.invite-failed .tune-in[data-state="failed"] .lt-tab i,.tune-in[data-state="failed"] .tune-in-note{display:none}
+body.tuning-in>header,body.tuning-in #welcome,body.tuning-in footer,body.tuning-in #cancel-action{display:none}
+.tune-in{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;min-height:min(100svh,920px);margin:-12px -16px 16px;padding:18px 20px calc(28px + env(safe-area-inset-bottom));background:#05110b var(--photo-stadium) center 40%/cover no-repeat;color:var(--floodlight);overflow:hidden}
+.tune-in::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--scrim)}
+.tune-in[data-state="failed"]{background-image:var(--photo-crowd);min-height:min(78svh,720px)}
+body.tuning-in .tune-in{position:fixed;inset:0;margin:0;min-height:100svh;z-index:40}
+.tune-in-bug{display:flex;align-items:center;gap:8px;font:800 15px/1 var(--cond);letter-spacing:.08em;text-shadow:0 1px 6px #0009}
+.tune-in-bug .tune-in-onair{margin-left:auto;font:700 14px/1 var(--cond);letter-spacing:.04em;padding:6px 9px;border-radius:4px;background:var(--home);color:#fff}
+.tune-in[data-state="failed"] .tune-in-onair{background:#3b4a42;color:#fff}
+.lower-third{max-width:720px;display:grid;gap:0;filter:drop-shadow(0 10px 28px #000a)}
+.lt-tab{justify-self:start;display:flex;align-items:center;gap:8px;font:800 15px/1 var(--cond);letter-spacing:.06em;color:#fff;background:var(--home);padding:7px 14px 7px 12px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.tune-in[data-state="failed"] .lt-tab{background:#3b4a42;color:#fff}
+.lt-tab i{width:8px;height:8px;border-radius:50%;background:#fff}
+.lt-plate{background:var(--plate);border-left:6px solid var(--programme);padding:14px 18px 16px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.lt-plate h2{font:800 clamp(34px,8vw,64px)/1.08 var(--cond);letter-spacing:-.005em;margin:0 0 8px;color:#fff;text-wrap:balance}
+#tune-in-title:focus-visible{outline-offset:4px}
+.lt-plate p{margin:0;color:var(--soft);font-size:16px;max-width:52ch}
+#tune-in-status{display:flex;align-items:center;gap:10px;color:inherit;font-weight:700}
+.tuning-bars{display:inline-flex;align-items:flex-end;gap:3px;height:16px}
+.tuning-bars i{width:4px;height:6px;background:var(--signal);border-radius:1px;animation:tune 1.1s ease-in-out infinite}
+.tuning-bars i:nth-child(2){animation-delay:.15s}.tuning-bars i:nth-child(3){animation-delay:.3s}.tuning-bars i:nth-child(4){animation-delay:.45s}
+.tune-in[data-state="failed"] .tuning-bars{display:none}
+@keyframes tune{0%,100%{height:5px;opacity:.55}50%{height:16px;opacity:1}}
+.tune-in-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.tune-in-actions[hidden]{display:none}
+.tune-in-actions a{display:inline-flex;align-items:center;padding:9px 16px;border-radius:999px;border:1px solid var(--soft);color:var(--floodlight);text-decoration:none;font-weight:700}
+.tune-in .credit-failed,.tune-in[data-state="failed"] .credit-joining{display:none}.tune-in[data-state="failed"] .credit-failed{display:inline}
+.broadcast-photo-credit{display:none}body.room-story:not(.room-host) .broadcast-photo-credit{display:block;font-size:11px;margin-top:8px;color:#cfdcd3}
+.photo-credit{position:absolute;right:12px;bottom:8px;margin:0;font-size:11px;color:#ffffff8c}
+/* On air: the protected live-sound panel reads as the programme monitor. */
+body.room-story:not(.room-host) .programme-orientation{position:relative;isolation:isolate;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;margin:0 0 12px;padding:52px 16px 14px;order:-1;border:0;border-radius:16px;background:#05110b var(--photo-flags) center 35%/cover no-repeat;color:var(--floodlight);overflow:hidden;box-shadow:0 18px 40px -18px #000c,inset 0 1px 0 #ffffff1f}
+body.room-story:not(.room-host) .programme-orientation::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#05110b8c 0%,#05110b99 35%,#05110be6 72%,#05110bfa 100%)}
+body.room-story:not(.room-host) .programme-orientation::after{content:"SHARED SOUND";position:absolute;top:12px;left:14px;font:800 13px/1 var(--cond);letter-spacing:.08em;color:#fff;background:#05110bb3;border:1px solid #ffffff40;padding:6px 9px;border-radius:4px}
+body.room-story:not(.room-host) .programme-orientation[data-sound="live"]::after{content:"BUFFERED SOUND";background:var(--home);border-color:var(--home)}
+body.room-story:not(.room-host) .programme-orientation[data-sound="clip"]::after{content:"CLIP SOUND";background:#05110bd9;border-color:var(--programme);color:var(--programme)}
+body.room-story:not(.room-host) .programme-orientation[data-sound="earlier"]::after{content:"EARLIER AUDIO";background:#05110bd9;border-color:var(--programme);color:var(--programme)}
+body.room-story:not(.room-host) .programme-orientation p,body.room-story:not(.room-host) .programme-orientation strong{color:#e6eee8;text-shadow:0 1px 3px #000}
+body.room-story:not(.room-host) .programme-orientation .programme-state{display:flex;align-items:center;gap:10px;font:800 clamp(24px,5.4vw,34px)/1.05 var(--cond);color:#fff;text-shadow:0 2px 10px #000a}
+body.room-story:not(.room-host) .programme-orientation[data-sound="live"] .programme-state::before{content:"";flex:none;width:22px;height:18px;background:linear-gradient(var(--signal),var(--signal)) 0 100%/4px 60% no-repeat,linear-gradient(var(--signal),var(--signal)) 6px 100%/4px 100% no-repeat,linear-gradient(var(--signal),var(--signal)) 12px 100%/4px 40% no-repeat,linear-gradient(var(--signal),var(--signal)) 18px 100%/4px 75% no-repeat;animation:onair 1.4s steps(4) infinite}
+@keyframes onair{0%{background-size:4px 60%,4px 100%,4px 40%,4px 75%}25%{background-size:4px 90%,4px 50%,4px 80%,4px 35%}50%{background-size:4px 40%,4px 80%,4px 100%,4px 55%}75%{background-size:4px 75%,4px 35%,4px 60%,4px 95%}}
+body.room-story:not(.room-host) #programme-orientation button.secondary{align-self:flex-start;background:#ffffff1f;color:#fff;border-color:#ffffff59;border-radius:999px;backdrop-filter:blur(4px)}
+body.room-story:not(.room-host) #programme-orientation button.secondary:hover{background:#ffffff33;color:#fff}
+/* Recovery is a solid panel: photo-overlay text styles must not wash it out. */
+#programme-orientation #programme-source-choice{background:#133d2c;color:#f2f4ea;border:1px solid #8fe0b0;text-shadow:none}
+#programme-orientation #programme-source-choice p{color:#f2f4ea;text-shadow:none}
+#programme-source-choice-title{margin:0 0 8px;font-size:20px;line-height:1.25;color:#f2f4ea}
+#programme-source-choice-action{margin-top:12px;padding:12px 0 8px;border-top:1px solid #8fe0b0}
+#programme-orientation #programme-source-switch-warning{font-size:14px;line-height:1.5}
+#programme-orientation #programme-source-choice .programme-source-confirm{display:block;width:100%;min-height:52px;margin:12px 0 0;padding:12px 16px;font-weight:750;line-height:1.35;white-space:normal;background:#9befbe;color:#081910;border:2px solid #9befbe;border-radius:10px;backdrop-filter:none}
+#programme-orientation #programme-source-choice .programme-source-confirm:hover{background:#c5f7d8;color:#081910;border-color:#c5f7d8}
+
+body.room-story:not(.room-host) #watch-stage{display:flex;flex-direction:column}
+/* A wrapped download status can become a one-line ready message above the feed. */
+@media(max-width:919px){body.room-story:not(.room-host) #stream-status{min-block-size:2lh}}
+body.room-story:not(.room-host) #programme-live-note{font-size:13px;color:#cfdcd3cc}
+/* Swarm strip: people in the room and direct links, popping in as they connect. */
+.swarm{display:flex;align-items:center;gap:10px;margin:-4px 0 10px;font-size:14px;color:var(--soft)}
+.swarm-dots{display:inline-flex}
+.swarm-dots i{width:22px;height:22px;margin-right:-6px;border-radius:50%;border:2px solid var(--pitch);background:var(--touchline);animation:pop .42s cubic-bezier(.3,1.6,.5,1) both}
+.swarm-dots i[data-linked="true"]{background:var(--signal)}
+.swarm-dots i:nth-child(3n+2){background-color:var(--programme)}.swarm-dots i:nth-child(3n+2):not([data-linked="true"]){background-color:#6e5c34}
+@keyframes pop{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+/* Glossy media: pictures and clips look like broadcast stills. */
+body.room-story .story-card video,body.room-story .story-card .clip-picture,body.room-story .card-media img{border-radius:14px;box-shadow:0 16px 34px -16px #000d,0 0 0 1px #ffffff14}
+body.room-story .card-media,body.room-story .story-card[data-entry-type="image"] .card-body{position:relative}
+body.room-story .story-card[data-entry-type="image"]:not([data-moment="part"]) .card-body::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;background:linear-gradient(155deg,#ffffff24 0%,#ffffff00 32%)}
+@media(max-width:699px){body.room-story:not(.room-host) .story-card[data-entry-type="image"]:not([data-moment="part"]) .clip-picture,body.room-story:not(.room-host) .story-card[data-entry-type="clip"] video{width:calc(100% + 16px);max-width:none;margin-left:-8px}}
+/* Social: chat lines get a supporter badge with their initial. */
+.story-card[data-entry-type="text"] p.card-body[data-initial]{position:relative;padding-left:38px;min-height:30px}
+.story-card[data-entry-type="text"] p.card-body[data-initial]::before{content:attr(data-initial);position:absolute;left:0;top:-2px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 15px/1 var(--cond);color:var(--pitch);background:var(--signal)}
+.story-card[data-entry-type="text"] p.card-body[data-hue="1"]::before{background:var(--programme)}
+.story-card[data-entry-type="text"] p.card-body[data-hue="2"]::before{background:#f0a6a3}
+.story-card[data-entry-type="text"] p.card-body[data-hue="3"]::before{background:#a9bdf5}
+.story-card[data-entry-type="text"] p.card-body[data-hue="4"]::before{background:#d9e6a0}
+.story-card[data-entry-type="text"] p.card-body[data-hue="5"]::before{background:#e8eedf}
+.story-card[data-entry-type="text"] p.card-body[data-own="true"]::before{background:transparent;color:var(--signal);box-shadow:inset 0 0 0 2px var(--signal)}
+@media(prefers-reduced-motion:reduce){.tuning-bars i,.swarm-dots i,body.room-story:not(.room-host) .programme-orientation[data-sound="live"] .programme-state::before{animation:none}}
+
+/* Site-wide broadcast shell. Atmosphere photos are decorative, never room previews. */
+:root{--pitch:#080e12;--dugout:#121d24;--touchline:#33444e;--turf:#1b3039;--panel:#121d24;--muted:#afbec6;--soft:#d9e2e7;--signal:#9befbe;--plate:#080e12ed}
+html{scroll-padding-top:20px}
+body,body.room-story{background:radial-gradient(ellipse at 85% 0,#19313d66,transparent 48%),var(--pitch);max-width:1400px;padding:20px 32px 28px}
+header .brand{font:800 21px/1 var(--cond);letter-spacing:.12em;color:#fff}
+header h1{font:400 15px/1.4 var(--body);letter-spacing:0;color:var(--muted);margin-top:8px}
+.site-nav{display:flex;gap:22px;align-items:center;flex-wrap:wrap;font-size:14px}.site-nav a{color:var(--soft);text-decoration:none}.site-nav a:hover{text-decoration:underline}.alpha-tag{color:var(--signal);font-size:11px;letter-spacing:.12em;border:1px solid var(--touchline);padding:4px 8px;border-radius:5px}
+body.room-story .site-nav,body.tuning-in .site-nav,body.invite-failed .site-nav{display:none}
+#welcome{border:0;padding:0;margin-top:20px;background:transparent}
+.home-hero{position:relative;isolation:isolate;overflow:hidden;min-height:530px;border-radius:22px;padding:55px 48px 40px;display:flex;flex-direction:column;justify-content:flex-end;background:#10202a var(--photo-stadium) center 45%/cover no-repeat;box-shadow:0 24px 70px -30px #000,inset 0 0 0 1px #ffffff26}
+.home-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#060d13f5 0%,#060d13c9 38%,#060d1338 100%),linear-gradient(0deg,#060d13e6,transparent 65%)}
+.eyebrow{font:700 13px/1.4 var(--body);text-transform:uppercase;letter-spacing:.14em;color:var(--signal)}
+#welcome .home-hero h2{font:800 clamp(48px,6.5vw,88px)/.95 var(--cond);letter-spacing:-.02em;max-width:680px;margin:12px 0 20px;text-wrap:balance}
+.hero-description{font-size:18px;max-width:540px;color:#e0e8ed}.hero-actions{max-width:650px;margin-top:14px}.hero-actions>p{max-width:530px}.hero-actions button{min-height:48px}.hero-actions #start-chat{background:var(--signal);border-color:var(--signal);color:#081910;padding:12px 24px}
+.home-photo-credit{font-size:11px;color:#c4cfd6;margin:16px 0 0}.home-photo-credit a{color:inherit}
+.home-how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:24px 0 36px;padding:0;list-style:none;counter-reset:steps}.home-how li{counter-increment:steps;display:flex;gap:12px;padding:16px 12px;border-bottom:1px solid var(--touchline);color:var(--muted)}.home-how li::before{content:counter(steps,decimal-leading-zero);font:800 32px/1 var(--cond);color:var(--signal)}.home-how strong{display:block;font-size:16px;color:#fff}.home-how p{margin:3px 0;font-size:14px}
+#welcome .home-directory{border:0;padding:0;margin:0 0 36px}.section-heading{display:flex;justify-content:space-between;align-items:center;gap:16px}.section-heading h2,#invitation-heading{font:700 32px/1.1 var(--cond);margin:0}.home-directory .eyebrow{margin:0 0 8px}.directory-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}.directory-card{overflow:hidden;box-shadow:0 12px 30px -20px #000;border-color:var(--touchline);border-radius:16px}.directory-grid>.directory-card::before{content:"";display:block;height:150px;margin:-20px -20px 18px;background:linear-gradient(0deg,#121d2480,transparent),var(--photo-crowd) center/cover}.directory-grid>.directory-card:nth-child(even)::before{background-image:linear-gradient(0deg,#121d2480,transparent),var(--photo-flags)}.directory-card h3{font:700 28px/1.1 var(--cond)}.directory-card>span{font-size:12px;color:var(--signal)}.directory-card form{border-top:1px solid var(--touchline);padding-top:4px}.directory-card label{font-size:14px}.directory-card input{width:100%;min-width:0}
+.home-invitation{display:grid;grid-template-columns:1fr 1fr;gap:32px;padding:28px!important;border-radius:18px;background:linear-gradient(115deg,#152b35,#111c24);border:1px solid var(--touchline);margin:0!important}.home-invitation p{color:var(--soft)}.home-invitation input{background:#080e12}.home-invitation details{font-size:14px}
+.home-atmosphere{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:30px 0}.home-atmosphere figure{position:relative;isolation:isolate;overflow:hidden;border-radius:16px;min-height:230px;margin:0;display:flex;align-items:flex-end;padding:24px}.home-atmosphere figure::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#080e12f5,#080e1200 90%)}.home-atmosphere img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}.home-atmosphere figcaption{font:700 30px/1.1 var(--cond)}.home-atmosphere small{display:block;font:400 13px/1.5 var(--body);color:var(--soft);margin-top:8px}.home-privacy{margin:24px 0;color:var(--muted);font-size:13px}
+body:not(.room-story) #privacy-notice{font-size:13px;background:transparent;padding:8px 0;margin:0}
+#host-panel,#viewer-panel,#session-panel{border-radius:16px;background:linear-gradient(130deg,#15222c99,#0b131acc);box-shadow:0 12px 35px -24px #000}
+#host-panel>h2{font:700 30px/1.1 var(--cond)}#host-panel #copy{background:var(--signal);border-color:var(--signal);color:#081910}#invite-output{font-size:14px}#directory-host{border-bottom:1px solid var(--touchline);padding-bottom:12px}
+body.room-story.room-host .programme-orientation{color-scheme:dark;--pitch:#080e12;--dugout:#121d24;--touchline:#33444e;--floodlight:#f2f4ea;--soft:#d9e2e7;--muted:#afbec6;--signal:#9befbe;--paper:#121d24;--chalk:#e8eedf;--chalk-ink:#080e12;background:linear-gradient(90deg,#080e12ed,#080e1280),var(--photo-flags) center/cover;color:var(--floodlight);border:1px solid var(--touchline);border-radius:14px;padding:20px}body.room-story.room-host .programme-orientation p,body.room-story.room-host .programme-orientation strong{color:var(--floodlight)}body.room-story.room-host #programme-orientation button.secondary{color:#fff;background:#080e12;border-color:var(--touchline)}
+@media(max-width:700px){body,body.room-story{padding:14px 16px 24px}header{display:flex;flex-wrap:wrap;gap:12px}.site-nav{gap:16px}.site-nav .alpha-tag{display:none}header #room-status{margin:0;font-size:12px}.home-hero{min-height:560px;padding:30px 22px}.home-hero::before{background:linear-gradient(0deg,#060d13fa,#060d13bb 65%,#060d1333)}#welcome .home-hero h2{font-size:56px}.hero-description{font-size:16px}.hero-actions button{width:100%;margin:6px 0}.home-how{grid-template-columns:1fr;gap:0;margin:10px 0 28px}.home-how li{padding:14px 4px}.home-invitation{grid-template-columns:1fr;gap:10px;padding:22px!important}.home-atmosphere{grid-template-columns:1fr;gap:14px}.home-atmosphere figure{min-height:210px}.section-heading h2{font-size:29px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.transfer-dashboard{margin:12px 0;padding:12px;border:1px solid #ffffff40;border-radius:12px;background:#112b24}.transfer-dashboard summary{cursor:pointer;font-weight:700}.transfer-dashboard-values{display:grid;grid-template-columns:minmax(8rem,11rem) minmax(0,1fr);gap:8px 12px;margin:12px 0;font-size:.92rem}.transfer-dashboard-values dt{font-weight:700}.transfer-dashboard-values dd{margin:0;overflow-wrap:anywhere}@media(max-width:520px){.transfer-dashboard-values{grid-template-columns:1fr;gap:3px}.transfer-dashboard-values dd{margin-bottom:9px}}
+
+/* Feed media starts only from its own Play control. */
+body.room-story #programme-orientation,body.room-story #stream-primary-controls,body.room-story #video-back-live,body.room-story #audio-back-live,body.room-story #watch-usage{display:none!important}
+.story-card .picture-expanded{aspect-ratio:auto;overflow:visible}.story-card .picture-expanded img{object-fit:contain;width:100%;max-height:85vh}.story-card [data-action=play],.story-card [data-action=listen],.story-card [data-action=picture]{min-height:44px}
+
+/* Compact supporter posts. Keep the existing keyed rows and media controls. */
+#room-feed{display:block;max-width:640px;margin:16px auto 0}
+#room-feed .composer{position:static;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;padding:12px 0;margin:0;border:0;border-bottom:1px solid var(--touchline);border-radius:0;background:transparent;box-shadow:none}
+#room-feed .composer .composer-name{grid-column:1/-1}
+#room-feed .composer #chat-send{width:auto}
+#room-stream{min-width:0}
+#room-timeline[data-social-feed="true"] li.story-card,#room-timeline[data-social-feed="true"] li.story-card[data-entry-type="commentary"],#room-timeline[data-social-feed="true"] li.story-card[data-match-kind="score"]{position:relative;padding:15px 0 15px 44px;margin:0;border:0;border-bottom:1px solid var(--touchline);border-radius:0;background:transparent;color:var(--floodlight);box-shadow:none;line-height:1.45;font-size:15px}
+#room-timeline[data-social-feed="true"] li.story-card::before{content:'SE';display:grid;place-items:center;position:absolute;left:0;top:15px;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:#304d5c;color:#fff;font:700 12px/1 var(--body)}
+#room-timeline[data-social-feed="true"] li[data-entry-type="text"]::before{content:attr(data-initial);background:var(--signal);color:var(--pitch)}
+#room-timeline[data-social-feed="true"] .stream-time,#room-timeline[data-social-feed="true"] li[data-match-kind="score"]>.stream-time{position:absolute;left:auto;right:0;top:16px;width:auto;height:auto;padding:0;margin:0;clip:auto;clip-path:none;overflow:visible;white-space:nowrap;color:var(--muted);font:400 12px/1.4 var(--body)}
+#room-timeline[data-social-feed="true"] .card-header{display:flex;flex-direction:row;align-items:baseline;gap:5px;min-height:20px;margin:0 125px 3px 0;padding:0;border:0;background:transparent;color:var(--floodlight)}
+#room-timeline[data-social-feed="true"] .card-header .card-kind,#room-timeline[data-social-feed="true"] .card-header strong{font:700 14px/1.4 var(--body);color:var(--floodlight)}
+#room-timeline[data-social-feed="true"] [data-entry-type="clip"] .card-header strong{display:none}
+#room-timeline[data-social-feed="true"] [data-entry-type="text"] .card-header{display:none}
+#room-timeline[data-social-feed="true"] [data-moment="part"] .card-header{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
+#room-timeline[data-social-feed="true"] [data-entry-type="clip"] .card-time{display:block;flex-basis:100%;font:400 12px/1.4 var(--body);color:var(--muted)}
+#room-timeline[data-social-feed="true"] .card-body,#room-timeline[data-social-feed="true"] [data-entry-type="commentary"] p.card-body,#room-timeline[data-social-feed="true"] [data-match-kind="score"] .card-body{margin:0;padding:0;border:0;background:transparent;color:var(--floodlight);font:400 15px/1.45 var(--body)}
+#room-timeline[data-social-feed="true"] [data-entry-type="clip"] .card-body{display:flex;flex-direction:column;align-items:flex-start}
+#room-timeline[data-social-feed="true"] [data-entry-type="clip"] .card-body>p.small{margin:0 0 8px;color:var(--floodlight);font-size:15px;line-height:1.45;white-space:pre-wrap}
+#room-timeline[data-social-feed="true"] .card-media{width:100%;max-width:100%;margin:4px 0 8px}
+#room-timeline[data-social-feed="true"] .video-placeholder{aspect-ratio:auto;background:transparent;border-radius:10px;overflow:hidden}
+#room-timeline[data-social-feed="true"] .video-placeholder img:not([hidden]),#room-timeline[data-social-feed="true"] .clip-picture:not([hidden]){display:block;width:auto;max-width:100%;height:auto;max-height:65vh;object-fit:contain;border-radius:10px}
+#room-timeline[data-social-feed="true"] .card-media-active #clip-player{height:auto;aspect-ratio:auto;max-height:65vh;object-fit:contain}
+#room-timeline[data-social-feed="true"] [data-entry-type="text"] .card-body{padding:0;min-height:0}
+#room-timeline[data-social-feed="true"] [data-entry-type="text"] .card-body::before{display:none}
+#room-timeline[data-social-feed="true"] [data-entry-type="text"] .card-body strong{display:block;margin:0 125px 3px 0;font-size:14px}
+#room-timeline[data-social-feed="true"] [data-entry-type="text"] .card-body span{display:block;white-space:pre-wrap}
+#room-timeline[data-social-feed="true"] details{margin:7px 0;font-size:12px;color:var(--soft)}
+#room-timeline[data-social-feed="true"] summary{min-height:32px;cursor:pointer;text-decoration:underline;text-underline-offset:.2em;font-weight:600}
+#room-timeline[data-social-feed="true"] [data-entry-type="transcript"] .card-body{background:transparent;padding:0}
+#room-timeline[data-social-feed="true"] [data-entry-type="commentary"] .card-kind{display:inline;color:var(--floodlight)}
+#room-timeline[data-social-feed="true"] [data-entry-type="commentary"] .card-header strong{font-weight:400;color:var(--soft)}
+/* Commentary uses the dark feed surface; its provenance and actions must not inherit the legacy light-card ink. */
+#room-timeline[data-social-feed="true"] [data-entry-type="commentary"] p.small,#room-timeline[data-social-feed="true"] [data-entry-type="commentary"] details>summary{color:var(--soft)}
+#room-timeline[data-social-feed="true"] [data-entry-type="commentary"] details p,#room-timeline[data-social-feed="true"] [data-entry-type="commentary"] button{color:var(--floodlight)}
+#room-timeline[data-social-feed="true"] [data-entry-type="commentary"] p.card-headline{margin:2px 0 4px;color:var(--floodlight);font:800 20px/1.15 var(--cond);letter-spacing:.01em}
+#room-timeline[data-social-feed="true"] [data-entry-type="commentary"][data-significance="3"] p.card-headline{font-size:24px;text-transform:uppercase;color:var(--programme)}
+#room-timeline[data-social-feed="true"] [data-entry-type="commentary"][data-significance="3"] .card-kind{color:var(--programme)}
+#room-timeline[data-social-feed="true"] [data-entry-type="commentary"][data-editor-kind="quote"] p.card-body{font-style:italic;border-left:3px solid var(--touchline);padding-left:10px}
+#room-timeline[data-social-feed="true"] [data-entry-type="commentary"] button[data-action="moment-clip"]{margin:8px 0 0;padding:6px 12px;border:1px solid var(--touchline);border-radius:999px;background:transparent}
+#room-timeline[data-social-feed="true"] img.clip-picture.picture-expanded{max-height:none}
+@media(max-width:699px){#room-feed .composer{display:grid;grid-template-columns:minmax(0,1fr) auto}#room-feed .composer .composer-name{grid-column:1/-1}#room-feed .composer label{font-size:12px}#room-feed .composer #chat-send{max-width:none}}
+
+
+.inline-replies{margin:.6rem 0;padding:.5rem;border-top:1px solid #7775;font-size:.9rem}.inline-replies p,.missing-replies p{margin:.35rem 0;white-space:pre-wrap;overflow-wrap:anywhere}.inline-replies textarea{display:block;width:100%;max-width:100%;margin:.4rem 0}.inline-replies small{display:block}.missing-replies{padding:.5rem 1rem}
+
+/* The selected player belongs to the dark post, with one set of controls. */
+body.room-story #room-timeline[data-social-feed="true"] .card-media-active #clip-playback:not(:fullscreen){color-scheme:dark;--pitch:#0b151b;--dugout:#15242c;--touchline:#526671;--floodlight:#f2f4ea;--soft:#d3e0e5;--muted:#b7c9d0;--paper:#15242c;background:#15242c;color:#f2f4ea;border-color:#526671;border-radius:10px;padding:8px}
+body.room-story #room-timeline[data-social-feed="true"] .card-media-active #clip-playback:not(:fullscreen) .small{color:#d3e0e5}
+body.room-story #room-timeline[data-social-feed="true"] .card-media-active #clip-playback:not(:fullscreen) button.secondary{color:#f2f4ea;border-color:#788d98}
+body.room-story #room-timeline[data-social-feed="true"] .story-card:has(.card-media-active:not([data-paused-preview]) #clip-playback) .video-actions>button[data-action="play"]{display:none}
+body.room-story #room-timeline[data-social-feed="true"] #clip-playback:not(:fullscreen) #video-position-controls{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+body.room-story #room-timeline[data-social-feed="true"] #clip-playback:not(:fullscreen) #video-position-controls label{flex-basis:100%;margin:2px 0;font-size:12px}
+body.room-story #room-timeline[data-social-feed="true"] #clip-playback:not(:fullscreen) #video-seek{flex:1;min-width:100px}
+body.room-story #room-timeline[data-social-feed="true"] #clip-playback:not(:fullscreen) #video-sound-note{display:none}
+body.room-story .room-rail>summary{display:flex;align-items:center;justify-content:space-between;list-style:none}
+body.room-story .room-rail>summary::-webkit-details-marker{display:none}
+body.room-story .room-rail>summary::after{content:'+';font-size:22px;line-height:1}
+body.room-story .room-rail[open]>summary::after{content:'−'}
+
+/* Keep room controls available without pushing the supporter feed down. */
+body.room-story #room-feed{margin-top:0}
+body.room-story #stream-sound-note{display:none}
+body.room-story #session-panel{display:flex;flex-direction:column}
+body.room-story .room-main{order:0}
+body.room-story .room-rail{order:-1;margin:0 0 8px;padding:0;min-width:0}
+body.room-story .room-rail>summary{min-height:44px;padding:10px 12px;border:1px solid var(--touchline);border-radius:8px;color:var(--floodlight)}
+body.room-story #room-rail>*{margin-top:10px}
+body.room-story #host-panel,body.room-story #viewer-panel{padding:12px;margin:0}
+body.room-story #swarm{margin:2px 0}
+#room-timeline[data-social-feed="true"] .inline-replies{display:inline-block;vertical-align:top;margin:0;padding:0;border:0;background:transparent;box-shadow:none;font-size:inherit}
+#room-timeline[data-social-feed="true"] .inline-replies:has(form:not([hidden])),#room-timeline[data-social-feed="true"] .inline-replies:has(div:not(:empty)){display:block}
+#room-timeline[data-social-feed="true"] .inline-replies p{margin:.35rem 0}
+#room-timeline[data-social-feed="true"] .inline-replies textarea{min-height:60px;color:var(--floodlight);background:var(--dugout);border:1px solid var(--touchline);border-radius:6px;padding:8px;font:inherit}
+#room-timeline[data-social-feed="true"] .story-card button[data-action="reply"],#room-timeline[data-social-feed="true"] .story-card button[data-action="send-video"],#room-timeline[data-social-feed="true"] .story-card button[data-action^="share-"]{min-height:44px;margin:0 8px 0 0;padding:0 8px;border-color:transparent;background:transparent;color:var(--soft)}
+#room-timeline[data-social-feed="true"] [data-entry-type="clip"] .card-body{display:block}
+#room-timeline[data-social-feed="true"] .card-body>button[data-action="listen"],#room-timeline[data-social-feed="true"] .card-body>button[data-action="picture"]{margin:0 8px 0 0}
+/* Preparing a video and starting it have separate tap targets, including on narrow screens. */
+#room-timeline .video-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;inline-size:min(100%,19.5rem)}
+#room-timeline .video-actions>button{inline-size:100%;min-inline-size:0;min-height:44px;margin:0;overflow-wrap:anywhere}
+#room-timeline .video-actions>[data-action="get"]{grid-column:1;grid-row:1}
+#room-timeline .video-actions>[data-action="play"]{grid-column:2;grid-row:1}
+/* An invisible Get still sizes its slot for the last label, including a wrapped retry. */
+#room-timeline .video-actions:not([hidden])>[data-action="get"][hidden]{display:block!important;visibility:hidden;pointer-events:none}
+@media(min-width:1100px){
+ body.room-story #session-panel,body.room-host #session-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:24px}
+ body.room-story .room-main,body.room-host .room-main{grid-column:1;grid-row:1}
+ body.room-story .room-rail,body.room-host .room-rail{grid-column:2;grid-row:1;order:0}
+}
+
+#room-home-dialog {box-sizing:border-box;width:min(100%,780px);max-height:100dvh;overflow:auto;overscroll-behavior:contain;color:var(--floodlight);background:var(--dugout);border:1px solid var(--touchline);border-radius:14px;padding:clamp(16px,4vw,32px)}
+#room-home-dialog::backdrop {background:rgb(10 10 12 / 78%)}
+#room-home-dialog .home-directory {padding:0;border:0;background:none}
+#room-home-dialog .section-heading {flex-wrap:wrap}
+#home-browse-status:empty {display:none}
+.room-browsing-home {overflow:hidden}
+.composer-privacy, #room-programme-context {grid-column:1/-1}
+#room-programme-context {margin:0;overflow-wrap:anywhere}
+.composer-privacy summary {cursor:pointer;font-size:.85rem}
+@media(max-width:919px){body.room-story:not(.room-host) #room-feed .composer .composer-name{grid-column:1}.composer-privacy{order:4}}
+@media(max-width:600px){#room-home-dialog{width:100%;max-width:100%;height:100%;max-height:100%;border:0;border-radius:0;margin:0}}
+.se-entry-join{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:0 1.2rem;margin:0 0 0 1.7rem;padding:0;border:0;min-inline-size:0;font-size:.92rem;line-height:1.4}
+.se-entry-join[hidden]{display:none!important}
+.se-entry-join legend{padding:0;font-weight:600}
+.se-entry-join label{display:inline-flex;align-items:center;gap:.45rem;min-height:44px}
+@media(max-width:600px){.se-entry-join{flex-direction:column;align-items:flex-start}}
+.se-entry-cover{display:flex;align-items:center;gap:.6rem;font-size:.92rem;line-height:1.4;flex-basis:100%}.se-entry-cover[hidden]{display:none!important}.se-entry-cover input{flex-shrink:0}
+</style>
+<style id="unified-design">
+/* One visual language for arrival, watching, and returning. */
+:root{background:#f7f5f0}
+html:has(body[data-theme=dark]){background:#151419}
+body,body.room-story{--pitch:#f7f5f0;--dugout:#fffdf8;--paper:#fffdf8;--touchline:#d4cfc7;--floodlight:#211e22;--soft:#413b42;--muted:#615b62;--signal:#e96144;--chalk:#211e22;--chalk-ink:#fffdf8;--border:var(--touchline);--green:var(--signal);--u-accent:#a43725;--u-btn:#f27658;color-scheme:light;color:var(--floodlight);background:var(--pitch);max-width:1280px;padding:0 clamp(16px,4.3vw,64px) 28px;min-height:100svh}
+body[data-theme=dark]{--pitch:#151419;--dugout:#242127;--paper:#242127;--touchline:#4b464e;--floodlight:#fcf9f3;--soft:#ded9df;--muted:#bfb8c0;--signal:#ff795d;--chalk:#fcf9f3;--chalk-ink:#19161a;--u-accent:#ff937b;--u-btn:#ff795d;color-scheme:dark}
+button,input,textarea,select{font-family:var(--body)}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #488be9;outline-offset:3px}
+body header.se-header,body.room-story header.se-header{margin:0;padding:0;min-height:70px;display:flex;align-items:center;flex-wrap:nowrap;border-bottom:1px solid var(--touchline);gap:24px}
+body.tuning-in header.se-header,body.invite-failed header.se-header{display:none}
+.se-brand{display:inline-flex;align-items:center;gap:6px;font:800 31px/.9 var(--cond);letter-spacing:-.045em}.se-brand b{color:var(--u-accent)}.se-mark{color:var(--signal);flex:none}
+/* Leave one shared space for the fixed navigation, including the device inset. */
+:root{--se-tabs-gap:14px;--se-tabs-row-height:56px;--se-tabs-clearance:calc(var(--se-tabs-gap) + var(--se-tabs-row-height) + env(safe-area-inset-bottom) + var(--se-tabs-status-space,0px));scroll-padding-bottom:calc(var(--se-tabs-clearance) + 8px)}
+:root:has(#se-tabs-status:not(:empty)){--se-tabs-status-space:calc(4rem + 6px)}
+:root:has(body:is(.tuning-in,.invite-failed)){--se-tabs-clearance:env(safe-area-inset-bottom)}
+body:has(.grid-playing:not([hidden])){--se-playing-space:52px}
+.se-tabs{position:fixed;z-index:40;left:50%;bottom:calc(var(--se-tabs-gap) + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;margin:0;max-width:calc(100% - 24px)}
+.se-tabs-row{display:flex;gap:4px;padding:5px;border:1px solid var(--touchline);border-radius:999px;background:var(--paper);box-shadow:0 6px 22px rgb(0 0 0/.16)}
+body .se-tabs button{position:relative;min-height:44px;min-width:84px;margin:0;padding:0 18px;border:0;border-radius:999px;background:none;color:var(--muted);font-weight:700;white-space:nowrap}
+body .se-tabs button[aria-current=page]{background:var(--floodlight);color:var(--pitch)}
+.se-tab-badge{position:absolute;top:3px;right:8px;min-width:19px;padding:0 5px;border-radius:999px;background:var(--signal);color:#211e22;font-size:.72rem;line-height:19px;text-align:center}
+.se-tab-badge[hidden],#se-tabs-status:empty{display:none}
+#se-tabs-status{margin:0;padding:8px 14px;max-block-size:4rem;overflow:auto;border:1px solid var(--touchline);border-radius:12px;background:var(--paper);color:var(--floodlight);font-size:.9rem;text-align:center}
+body.tuning-in .se-tabs,body.invite-failed .se-tabs{display:none}
+body,body.room-story{padding-bottom:calc(var(--se-tabs-clearance) + 24px)}
+#room-home-dialog,#people-dialog{padding-bottom:calc(var(--se-tabs-clearance) + 24px)}
+#people-dialog{width:min(560px,100%);border:1px solid var(--touchline);border-radius:16px;background:var(--pitch);color:var(--floodlight)}
+#people-dialog h2{margin-top:0}
+#chat-name-field[hidden],#person-form[hidden]{display:none!important}
+#chat-name[aria-invalid=true]{outline:3px solid var(--signal);outline-offset:2px}
+#people-you p{margin:.4rem 0}#person-form{display:grid;gap:8px;max-width:340px}#people-here-list{margin:.3rem 0;padding-left:1.2rem}#people-here-list li{overflow-wrap:anywhere}
+.people-list{list-style:none;margin:.3rem 0;padding:0}.people-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0;overflow-wrap:anywhere}.people-list button{margin:0;flex:none}
+@media(max-width:600px){:root{--se-tabs-gap:0px;--se-tabs-row-height:57px}.se-tabs{left:0;right:0;bottom:0;transform:none;max-width:none;align-items:stretch}.se-tabs-row{justify-content:space-around;border-radius:0;border-width:1px 0 0;padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));box-shadow:none}#se-tabs-status{margin:0 12px}body .se-tabs button{flex:1}#people-dialog{width:100%;max-width:100%;height:100%;max-height:100%;border:0;border-radius:0;margin:0}}
+.se-header button{margin:0;border:0;background:none;color:var(--muted);padding:0 12px;font-weight:700}
+body[data-view=entry] .se-board-head [data-view-target=entry]{color:var(--floodlight)}
+.se-header .se-theme{font:600 24px/1 system-ui;border:1px solid var(--touchline);border-radius:50%;width:42px;min-height:42px;padding:0}
+.se-header #room-status{display:none}
+body[data-view=room] .se-header #room-status{display:block;margin-left:auto;color:var(--muted)}
+body #welcome{margin:20px 0 0}
+.home-hero,.tune-in,.tune-in[data-state=failed]{--se-art:url('/photos/listening-room-1600.webp');background:#201619 var(--se-art) center center/cover no-repeat}
+.home-hero{position:relative;border-radius:18px;box-shadow:none;min-height:clamp(405px,39vw,510px);padding:clamp(24px,4vw,64px);color:#fff;align-items:start}
+.home-hero::before{background:linear-gradient(90deg,#110c0cf0 0%,#160c0ed9 25%,#180e1059 61%,#180e1000 100%),linear-gradient(0deg,#12090ca3,transparent 68%)}
+.home-hero h1{font:800 clamp(66px,7.7vw,112px)/.84 var(--cond);letter-spacing:-.035em;color:#fffaf2;margin:13px 0 19px}
+.se-tag,.se-room-label{margin:0;display:flex;align-items:center;gap:9px;font:700 13px/1.4 var(--body);letter-spacing:.12em;text-transform:uppercase}
+.se-tag i,.se-room-label i{width:9px;height:9px;border-radius:50%;background:#ff795d;display:inline-block}
+.home-hero .hero-description{color:#fff8ee;font-size:clamp(16px,1.5vw,20px);line-height:1.35;max-width:40ch;margin:0 0 14px}
+.se-start-row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:start}.hero-actions{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}.hero-actions #start-chat,#unified-invite-copy,.se-board-head button,#chat-send{color:#201010;background:var(--u-btn);border:1px solid var(--u-btn);border-radius:30px;font-weight:700;box-shadow:none}
+.hero-actions #start-chat{width:auto;margin:0;min-height:48px;padding:8px 23px}
+.se-setup{order:3;flex:1 0 100%;max-width:440px;margin:5px 0 0}.se-setup summary{color:#fff4eb;font-size:13px;min-height:32px;cursor:pointer}.se-setup[open]{background:#19161bec;padding:8px 12px;border-radius:8px;color:white}.se-setup label,.se-setup .small{color:#f6f0eb}.se-setup p{font-size:13px}
+body[data-view=board] .home-hero,body:not([data-view=board]) .se-board-head{display:none}
+.se-board-head{border:0;border-bottom:3px solid var(--floodlight);border-radius:0;padding:18px 0 26px;margin:0 0 20px;background:transparent}.se-board-head h1{font:800 clamp(62px,8vw,116px)/.94 var(--cond);letter-spacing:-.035em;color:var(--floodlight);margin:6px 0 12px}.se-board-head h1 span{color:var(--u-accent)}.se-board-head p{margin:0 0 9px}.se-board-head button{margin:3px 0}
+#welcome .home-directory{margin:28px 0}.home-directory .eyebrow,.se-board-head .eyebrow,.home-invitation .eyebrow{color:var(--u-accent);font-size:11px;letter-spacing:.15em}
+.section-heading h2,#invitation-heading{color:var(--floodlight);font:800 clamp(27px,3vw,43px)/1 var(--cond);letter-spacing:-.025em}.section-heading button{margin:0}
+#directory-status{color:var(--soft)}.directory-grid .directory-card{background:var(--dugout);border:1px solid var(--touchline);border-radius:10px;box-shadow:none;color:var(--floodlight)}.directory-grid>.directory-card::before,.directory-grid>.directory-card:nth-child(even)::before{height:5px;background:var(--u-accent);margin-bottom:16px}
+.directory-grid .directory-card h3,.directory-grid .directory-card p,.directory-grid .directory-card label{color:var(--floodlight)}
+.directory-grid .directory-card .directory-room-presence{margin:4px 0 12px;font-size:14px;color:var(--soft)}
+/* Directory imagery is a real room preview when available; the branded field is the fallback. */
+.directory-grid:has(.directory-room-card){grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));align-items:stretch;gap:18px}
+.directory-grid .directory-room-card{display:flex;flex-direction:column;padding:0 18px 18px;border-radius:14px;min-width:0;overflow:hidden}
+.directory-grid>.directory-room-card::before,.directory-grid>.directory-room-card:nth-child(even)::before{display:none}
+.directory-room-visual{order:-1;position:relative;isolation:isolate;display:flex;align-items:flex-start;aspect-ratio:16/9;flex:none;margin:0 -18px 16px;padding:13px;overflow:hidden;background:linear-gradient(125deg,#542627,#9b4d36);color:#fff}
+.directory-room-visual[data-palette="1"]{background:linear-gradient(125deg,#243945,#416c70)}
+.directory-room-visual[data-palette="2"]{background:linear-gradient(125deg,#50324c,#8b5861)}
+.directory-room-visual[data-palette="3"]{background:linear-gradient(125deg,#28413a,#538173)}
+.directory-room-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.directory-room-mark{position:absolute;right:10%;top:50%;height:37%;aspect-ratio:1.65;transform:translateY(-50%) rotate(-15deg);color:rgba(255,255,255,.31)}
+.directory-room-mark::before,.directory-room-mark::after{content:"";position:absolute;top:0;height:100%;width:79%;border:clamp(4px,.55vw,8px) solid currentColor;border-radius:22%}
+.directory-room-mark::before{left:-25%}.directory-room-mark::after{right:-8%;top:-9%}
+.directory-room-badge{position:relative;z-index:2;display:inline-flex;align-items:center;gap:.45em;padding:6px 10px;border-radius:20px;background:#231f22e8;color:#fff;font:700 12px/1.2 var(--body);letter-spacing:.01em}
+.directory-room-badge::before{content:"";width:.55em;height:.55em;flex:none;border-radius:50%;background:#bcb5ab}
+.directory-room-visual[data-live="true"] .directory-room-badge::before{background:#a3e8ba}
+.directory-room-visual[data-state="earlier"] .directory-room-badge::before{background:#f2c66d}
+.directory-plan-card{align-content:start}.directory-plan-badge{justify-self:start;padding:4px 10px;border-radius:20px;border:1px solid var(--touchline);font:700 12px/1.2 var(--body)}
+.plan-room{margin:14px 0}.plan-room summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}#plan-form{display:grid;gap:8px;max-width:340px}
+.site-links{margin:14px 0}.site-links a{display:inline-block;min-height:44px;padding:10px 4px}
+dialog.site-page,#report-dialog{max-width:min(640px,94vw);max-height:80vh;overflow:auto;padding:20px;border-radius:14px;border:1px solid var(--touchline);background:var(--paper);color:var(--floodlight)}
+dialog.site-page h3{margin:1.1rem 0 .3rem;font-size:1rem}dialog.site-page li{margin:.45rem 0}
+.report-reasons{display:grid;gap:4px}.report-reasons label{display:flex;gap:8px;align-items:center;min-height:44px}#report-form{display:grid;gap:10px}#report-note{width:100%}
+body .card-report,body .directory-report,body .post-tool{background:none;border:0;padding:6px 4px;min-height:32px;margin:0;font:600 .78rem/1.2 var(--body);color:var(--muted);text-decoration:underline;cursor:pointer}
+body .directory-report{justify-self:start;min-height:44px}
+.owner-report{border:1px solid var(--touchline);border-radius:10px;padding:10px;margin:8px 0}.owner-report p{margin:.2rem 0;overflow-wrap:anywhere}.owner-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#owner-rooms li,#owner-keys li{overflow-wrap:anywhere;margin:.4rem 0}
+.tell-me{display:grid;gap:6px;justify-items:start;margin:.8rem 0}.tell-me button{min-height:44px}
+#person-zone-field{display:grid;gap:4px;max-width:340px;margin:.6rem 0}
+.home-people{display:flex;gap:14px;overflow-x:auto;margin:4px 0 14px;padding:4px 2px 8px}
+body .home-person{flex:none;display:grid;justify-items:center;gap:4px;min-width:64px;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--floodlight);font:600 .8rem/1.2 var(--body)}
+.home-person-face{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:2px solid var(--touchline);background:var(--paper);font-size:1.1rem}
+.home-person[data-state] .home-person-face{border-color:var(--signal);box-shadow:0 0 0 2px var(--pitch),0 0 0 4px var(--signal)}
+.home-person[data-state=away] .home-person-face{border-color:var(--muted);box-shadow:0 0 0 2px var(--pitch),0 0 0 4px var(--muted)}
+.home-person-name{max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.directory-grid .directory-room-card h3{margin:0 0 7px;font:800 27px/1.05 var(--cond);overflow-wrap:anywhere}
+.directory-grid .directory-room-card .directory-room-presence{margin:0 0 10px;line-height:1.45;font-weight:500}
+.directory-grid .directory-room-description{margin:0 0 12px;line-height:1.45}
+.directory-room-card .directory-join{align-self:flex-start;margin-top:auto}
+.directory-room-card p:empty{display:none}
+.home-invitation{background:var(--dugout);border:1px solid var(--touchline);border-radius:14px;padding:clamp(16px,3vw,32px)!important}.home-invitation p{color:var(--muted)}.home-invitation input:not([type=checkbox]),body input:not([type=checkbox]):not([type=range]),body textarea{background:var(--dugout);color:var(--floodlight);border:1px solid var(--touchline)}body input::placeholder,body textarea::placeholder{color:var(--muted)}footer{font-size:13px;margin-top:28px}footer details,footer p{margin:5px 0}
+.tune-in,.tune-in[data-state=failed]{color:#fff}.tune-in .lt-plate{background:#1c181bf5;color:#fff;border-color:#ff795d}.tune-in h2,.tune-in p,.tune-in a,.tune-in .secondary{color:#fff}.tune-in-bug .tune-in-onair,.tune-in .lt-tab{background:#f27658;color:#211214}.tune-in .se-domain{color:#fff;font-size:12px}
+body[data-view=room] #session-panel{background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:18px 0;gap:16px}
+.se-room-head{grid-column:1/-1;display:flex;justify-content:space-between;gap:14px;align-items:center;border-bottom:1px solid var(--touchline);padding:8px 0 21px}
+.se-room-head>div:first-child{min-width:0}
+#room-presence{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:14px;line-height:1.4;margin:10px 0 0;color:var(--soft)}
+@media(max-width:400px){.se-room-head{flex-wrap:wrap}.se-room-head>div:first-child{flex:1 0 100%}}
+.se-room-label{font-size:11px;color:var(--u-accent)}body .se-room-head h1{font:800 clamp(40px,5vw,69px)/.96 var(--cond);letter-spacing:-.03em;color:var(--floodlight);margin:7px 0 0;overflow-wrap:anywhere}
+#unified-invite button{margin:2px}#unified-invite-status:not(:empty){display:block;font-size:13px;color:var(--muted)}
+body.room-story #room-main,body.room-story #room-controls{grid-row:auto}body.room-story .room-main{min-width:0}
+body.room-story #room-feed{max-width:none}body.room-story #room-feed .composer{background:var(--dugout);border:1px solid var(--touchline);padding:12px 16px;border-radius:13px;margin:0 0 16px}#room-feed .se-compose-title{grid-column:1/-1;color:var(--floodlight);font:700 23px/1 var(--cond);margin:0}.se-feed-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+body.room-story .room-rail{align-self:start;background:var(--dugout);border:1px solid var(--touchline);border-radius:12px;color:var(--floodlight);padding:12px}body.room-story .room-rail>summary{color:var(--floodlight)}
+body.room-story #room-rail,body.room-story #host-panel,body.room-story #viewer-panel{background:var(--dugout);color:var(--floodlight);box-shadow:none}
+@media(min-width:920px){body.room-story #session-panel{display:block}body.room-story #room-main{display:block}body.room-story #room-feed{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,31%);gap:28px;align-items:start;margin:18px 0}body.room-story #room-stream{grid-column:1;grid-row:1}body.room-story #room-feed .composer{grid-column:2;grid-row:1;align-self:start}body.room-story #room-controls{margin-top:16px;max-width:100%}body.room-story #watch-stage{margin-top:12px}}
+@media(max-width:720px){.home-hero,.tune-in,.tune-in[data-state=failed]{--se-art:url('/photos/listening-room-960.webp')}.home-hero{min-height:415px;background-position:59% center;padding:25px 19px;border-radius:13px}.home-hero::before{background:linear-gradient(0deg,#140b0ef5 0%,#180e10bb 50%,#180e1014 95%)}.home-hero h1{font-size:clamp(57px,12vw,79px)}body header.se-header,body.room-story header.se-header{min-height:60px;gap:8px}.se-header button{padding:0 7px}.se-brand{font-size:27px}.se-brand .se-mark{width:30px}.se-nav{gap:0;font-size:14px}.se-header .se-theme{min-height:38px;width:38px}.home-invitation{grid-template-columns:1fr}.se-room-head{align-items:start;flex-wrap:wrap}.se-feed-head{flex-wrap:wrap}.se-start-row{gap:5px 9px}.hero-actions{display:block}.se-setup{max-width:100%}body #welcome{margin-top:12px}.hero-actions:has(.se-setup[open]){flex-basis:100%}.se-room-head h1{font-size:42px}}
+@media(prefers-reduced-motion:reduce){.tuning-bars i{animation:none}}
+
+.se-room-actions{display:flex;align-items:start;gap:4px;flex-wrap:wrap}.se-room-actions #leave{margin:2px}.hero-actions #share-create{width:auto;min-height:44px;color:white;background:transparent;border:0;text-decoration:underline;text-underline-offset:4px;padding:0 4px;margin:0}.se-setup{margin:0}.se-setup label{font-size:14px}.se-setup input[type=checkbox]{width:18px}.se-entry-note{color:#fff;background:#21191d;padding:6px 9px;border-radius:5px;flex-basis:100%;margin:3px 0;font-size:14px}.se-room-actions #unified-invite-status:not(:empty){max-width:32ch}
+/* Native keyboard focus keeps the whole room-setting control clear of viewport edges. */
+#room-controls :is(input,textarea,select,button){scroll-margin-block:12px}
+@media(min-width:920px){body.room-story #room-feed .composer{position:sticky;top:calc(var(--composer-sticky-top,0px) + 12px);z-index:2}}
+/* Keep the optional name below the sticky message box on phones (ADR-071). Both rows stay in flow so a tap on the feed keeps its target when editing ends. */
+@media(max-width:919px){body.room-story #room-feed .composer{position:sticky;top:calc(var(--composer-sticky-top,0px) + env(safe-area-inset-top,0px));z-index:7;background:var(--pitch);padding:8px 0}body.room-story #room-feed .composer .se-compose-title{display:none}body.room-story #room-feed .composer .composer-name{order:3;grid-column:1/-1}}
+/* On a phone the composer scrolls away with the page, so a page has the whole screen. */
+@media(max-width:919px){body.room-story #room-feed .composer{position:static}}
+@media(max-width:720px){.se-room-actions button{font-size:14px;min-height:42px;padding:0 12px}.se-setup{margin-top:4px}.se-start-row:has(.se-setup[open]){flex-direction:column}}
+
+#room-stream:has(#room-timeline:empty) #room-catch-up{display:none}
+#catch-up-dialog{color:var(--floodlight);background:var(--dugout);border:1px solid var(--touchline);border-radius:14px;width:min(33rem,calc(100% - 2rem));max-height:80vh;max-height:80dvh;padding:1rem 1.25rem;overflow:auto;overscroll-behavior:contain}
+#catch-up-dialog::backdrop{background:rgba(3,12,10,.76)}
+.catch-up-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.catch-up-heading h2{margin:0}
+#catch-up-posts{padding:0;list-style:none}
+#catch-up-posts li{border-top:1px solid var(--touchline);padding:.75rem 0;overflow-wrap:anywhere}
+#catch-up-posts p{margin:.3rem 0}
+#catch-up-posts button{border:0;padding:0 .25rem;color:var(--signal);background:transparent;text-decoration:underline}
+#catch-up-status:empty{display:none}
+#catch-up-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+.catch-up-content{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.catch-up-notice{flex:none;max-height:40vh;max-height:40dvh;overflow-y:auto;padding:.5rem 0 0;border-top:1px solid var(--touchline)}
+.catch-up-notice:has(#catch-up-status:empty):has(#catch-up-refresh[hidden]){display:none}
+
+#host-capture-actions{grid-column:1/-1;margin:10px 0}
+#host-capture-notice{margin:4px 0}
+body.room-story .legacy-session,body.room-story #viewer-panel{display:none}
+#viewer-invite-slot:empty{display:none}
+#composer-status,#post-status,.page-asks{grid-column:1/-1;flex-basis:100%;margin:0}
+#room-feed .composer #post-add{flex:0 0 auto;width:auto;justify-self:start}
+.page-asks p{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.page-asks span{flex:1 1 220px}
+body.room-story .room-rail{padding:0}
+body.room-story .room-rail>summary{border:0}
+body.room-story #room-rail{padding:0 12px 12px;border-radius:0 0 12px 12px}
+#host-capture-actions:not(:has(:is(button,p):not([hidden]))){display:none}
+@media(max-width:720px){
+  body :is(.se-header,#welcome,#session-panel,#catch-up-dialog,#tune-in) button{min-height:44px;min-width:44px}
+  body #room-feed .composer :is(input,.composer-name input){min-height:44px}
+  body details>summary,body .se-setup summary,body #room-timeline[data-social-feed="true"] summary{min-height:44px}
+  body .directory-join,body .tune-in-actions a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+  body :is(#welcome,#room-controls) label:has(input[type=checkbox]){display:flex;align-items:center;gap:9px;min-height:44px}
+  body :is(#welcome,#room-controls) input[type=checkbox]{flex:none}
+}
+/* A closer feed. Cards sit nearer together, and where a mouse is in use the small controls shrink; touch keeps 44px. */
+#room-timeline[data-social-feed="true"] li.story-card.story-card{padding-top:9px;padding-bottom:9px}
+#room-timeline[data-social-feed="true"] .story-card details{margin:2px 0}
+#room-timeline[data-social-feed="true"] li.story-card.story-card::before{top:9px}
+#room-timeline[data-social-feed="true"] .story-card.story-card .stream-time{top:10px}
+#room-timeline[data-social-feed="true"] .story-card .card-media{margin:2px 0 4px}
+@media(hover:hover) and (pointer:fine){
+#room-timeline[data-social-feed="true"] .story-card.story-card :is(summary,button[data-action="reply"],button[data-action^="share-"],button[data-action="send-video"]){min-height:30px}
+#room-timeline[data-social-feed="true"] .story-card.story-card .video-actions button{min-height:36px}
+}
+</style>
+<style>
+#kept-page-controls {margin:.35rem 0}
+#room-timeline [data-kept-replaced]{display:none!important}
+#kept-page-controls summary {cursor:pointer;width:fit-content;padding:6px 4px}
+#kept-page-controls label {display:inline-flex;align-items:center;gap:.6rem}
+#kept-page-controls input {width:7rem}
+#room-timeline .kept-story {list-style:none;padding:12px 0;border-bottom:1px solid var(--touchline)}
+.kept-byline {display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
+.kept-byline time,.kept-session,.kept-actions {font-size:.86rem;color:var(--soft)}
+.kept-session {font-weight:bold;margin:.3rem 0}
+.kept-story h3,.kept-text {margin:.25rem 0}
+.kept-media :is(img,video){display:block;width:min(100%,640px);height:auto;max-height:60vh;object-fit:contain;border-radius:8px}
+.kept-media audio {max-width:100%}
+.kept-media button.kept-ready {background:var(--floodlight);color:var(--pitch);border-color:var(--floodlight);font-weight:700}
+.kept-media button[data-saved-play="waiting"] {border-style:dashed}
+.kept-media-status:not(:empty) {display:inline-block;margin-inline-start:.5rem;color:var(--soft)}
+.keeper-download {margin-top:16px;padding-top:12px;border-top:1px solid var(--touchline)}.keeper-download h4{margin:12px 0 4px}.keeper-download-link{display:inline-block;font-weight:700}.keeper-checksum{overflow-wrap:anywhere}
+.kept-waiting {display:inline-block;padding:.5rem .75rem;border:1px dashed var(--touchline);border-radius:8px;font-size:.86rem;color:var(--soft)}
+@media (pointer:coarse){#kept-page-controls summary{min-height:44px}body .post-tool{min-height:40px}}
+</style></head>
+<body>
+<header class="se-header"><div class="se-brand"><svg class="se-mark" viewBox="0 0 40 32" width="40" height="32" aria-hidden="true" fill="none"><g stroke="currentColor" stroke-width="4.5"><rect x="3" y="10" width="20" height="15" rx="5" transform="rotate(-16 13 18)"/><rect x="17" y="6" width="20" height="15" rx="5" transform="rotate(-16 27 14)"/></g></svg><span>same<b>end</b></span></div><nav id="se-tabs" class="se-tabs" aria-label="Screens"><p id="se-tabs-status" role="status" aria-live="polite"></p><div class="se-tabs-row"><button type="button" id="tab-home" data-tab="home" data-view-target="board" aria-controls="room-home-dialog">Home</button><button type="button" data-tab="room" data-view-target="entry">Room</button><button type="button" data-tab="people" aria-haspopup="dialog" aria-controls="people-dialog">People<span id="people-waiting" class="se-tab-badge" aria-hidden="true" hidden></span></button></div></nav><span id="room-status" class="small" role="status">No room joined</span><button type="button" class="se-theme" data-theme-toggle aria-label="Change appearance" title="Change appearance">◐</button></header>
+
+<p id="startup-guidance" class="notice" role="status" tabindex="-1">Preparing the app. If this message stays here, refresh the page, update your device and browser, open the invitation in a regular browser, or try another device.</p>
+<button id="startup-retry" type="button" hidden>Try again</button>
+<section id="tune-in" class="tune-in hidden" data-state="joining" aria-labelledby="tune-in-title"><div class="tune-in-bug"><svg class="se-mark" viewBox="0 0 40 32" width="40" height="32" aria-hidden="true" fill="none"><g stroke="currentColor" stroke-width="4.5"><rect x="3" y="10" width="20" height="15" rx="5" transform="rotate(-16 13 18)"/><rect x="17" y="6" width="20" height="15" rx="5" transform="rotate(-16 27 14)"/></g></svg> sameend <span class="tune-in-onair">Room invitation</span></div><div class="lower-third"><span class="lt-tab"><i aria-hidden="true"></i><span id="tune-in-tab">Watch room</span></span><div class="lt-plate"><h2 id="tune-in-title" tabindex="-1">You’re invited to a room</h2><p id="tune-in-status" role="status"><span class="tuning-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="tune-in-status-text">Tuning in to the group…</span></p><p class="small tune-in-note">Open in your browser. You choose which posts to play.</p><div class="tune-in-actions"><button id="tune-in-cancel" type="button" class="secondary">Cancel</button></div><div id="tune-in-retry-actions" class="tune-in-actions" hidden><button id="tune-in-retry" type="button">Try again</button><a href="/">Go to Same End</a></div></div></div><p class="se-domain">sameend.com · Watch rooms</p></section>
+<div id="story-capture-bar" class="hidden"><strong id="capture-bar-label">Sharing your screen</strong> <button id="moments-stop-global" class="secondary">Stop sharing</button></div><p id="capture-health" role="status" hidden></p><div id="capture-ended-bar" class="notice hidden" role="status"><span id="capture-ended-message"></span> <button id="capture-reselect" type="button">Choose tab again</button></div><section id="welcome">
+  <div id="owner-return" class="notice hidden" role="region" aria-labelledby="owner-return-title"><strong id="owner-return-title">Your room is still open</strong><p id="owner-return-text"></p><button id="owner-return-open" type="button">Return to your room</button> <button id="owner-return-forget" type="button" class="secondary">Forget on this browser</button></div>
+  <div id="page-return-controls" class="notice" hidden><label>Your rooms <select id="saved-pages"></select></label> <button id="page-return" type="button">Return to room</button> <button id="page-delete" type="button" class="secondary">Delete this room…</button></div>
+  <details id="lasting-pages" class="notice" hidden><summary>Your lasting pages</summary>
+    <p>Keep posts from the tabs you share. Your owner key stays in this browser profile. If you lose this profile or its disk, you can lose your page. Friends who choose to keep a copy can show it to invited visitors while you are away.</p>
+
+    <label>Page name <input id="page-name" type="text" maxlength="80" placeholder="e.g. Friday film night" aria-describedby="page-create-error"></label>
+    <label><input id="page-list-public" type="checkbox"> Show this page on Home</label>
+    <fieldset id="page-join" class="se-entry-join" hidden><legend>From Home</legend>
+     <label><input type="radio" name="page-join" value="open" checked> Anyone can join</label>
+     <label><input type="radio" name="page-join" value="ask"> People ask me first</label>
+    </fieldset>
+    <label class="se-entry-cover" id="page-cover-setting" hidden><input id="page-cover" type="checkbox"> Show a recent feed photo on this page’s public card</label>
+    <p id="page-create-error" class="notice error hidden" role="alert"></p>
+    <button id="page-create" type="button" disabled>Create a lasting page</button>
+    <div id="keeper-attach-controls" hidden><label>Private page invitation <input id="keeper-invitation" type="url" autocomplete="off"></label>
+      <button id="keeper-attach" type="button">Keep this room in this app</button>
+      <button id="keeper-detach" type="button" hidden>Stop reopening on startup</button></div>
+    <p><button type="button" class="directory-report" data-open-page="apps">Keep a room for longer</button></p>
+  </details>
+  <div class="home-hero">
+  <p class="se-tag"><i></i> Watch rooms</p>
+  <h1>A room for<br>your people.</h1>
+  <p class="hero-description">Invite friends to chat. Share a tab whenever you want to watch something together.</p>
+  <p id="private-host-guidance" class="hidden">Use your hosting link to start a room, or browse live rooms.</p>
+  <div class="se-start-row"><div id="host-start-controls" class="hero-actions hidden">
+  <label class="se-room-name">Room name <input id="entry-room-name" maxlength="80" autocomplete="off" aria-describedby="home-create-error" placeholder="What are you watching? e.g. Spain v England"></label>
+  <button id="start-chat" disabled>Start a room</button>
+  <button id="share-create" disabled>Start with a tab</button>
+  <label class="se-entry-cover"><input id="entry-public" type="checkbox" checked> List this room for everyone on Home</label>
+  <p class="small">Your followers can find your room even when the public listing is off.</p>
+  <fieldset id="entry-join" class="se-entry-join"><legend>From Home</legend>
+   <label><input type="radio" name="entry-join" value="open" checked> Anyone can join</label>
+   <label><input type="radio" name="entry-join" value="ask"> People ask me first</label>
+  </fieldset>
+  <label class="se-entry-cover" id="entry-cover-setting" hidden><input id="entry-cover" type="checkbox" checked> Show a recent feed photo on my listed room’s public card</label>
+  <p id="entry-device-hint" class="se-entry-note" hidden>You can host and chat on this device. To share a tab, use desktop Chrome or Edge.</p>
+  <details class="se-setup"><summary>Hosting settings</summary><p>With shared sound, your device transcribes English. OpenAI or DeepSeek can use transcript text and editorial context to write updates and describe clips. Picture analysis runs on your device. Paid image reading is off. The 15p room-day budget applies to interpreting screen captures.</p><label><input id="entry-transcript" type="checkbox" checked> Share a local English transcript with the room</label><label><input id="entry-commentary" type="checkbox" checked> Use OpenAI or DeepSeek for commentary</label><label><input id="entry-captions" type="checkbox" checked> Use OpenAI or DeepSeek for clip descriptions</label><label><input id="entry-score" type="checkbox" checked> <span id="entry-score-label">Read the scoreboard or round number on this device</span></label><label><input id="entry-export" type="checkbox" checked> Allow room members to share selected media from my tab outside the room</label><label><input id="entry-cloud" type="checkbox" checked> Prepare smaller clips using paid cloud processing when available</label><p class="small">People with an invitation can join even when the room is off the homepage.</p><label>Source note (optional)<input id="homepage-source-note" type="text" autocomplete="off" aria-describedby="homepage-source-note-help" placeholder="What are you sharing?"><span id="homepage-source-note-help" class="small" role="status"></span></label></details>
+  <p id="home-create-error" class="notice error hidden" role="alert"></p>
+<div class="legacy-controls">
+    <h2>Share a tab or screen</h2>
+    <p>Choose a browser tab and turn on its sound-sharing option if you want to share sound.</p>
+    <p class="small">Same End asks your browser to quiet the original tab on this laptop while its sound continues to the room. Some browsers or screen and window shares may ignore this. If you hear both, mute Same End on this laptop; keep the original player’s sound on so it can be shared.</p>
+    <label for="picture-preset">Picture setting <select id="picture-preset"><option value="standard">Standard</option><option value="less-data">Use less data</option></select></label>
+    <p class="small">Both picture settings use the same sound setting.</p>
+    <label><input id="independent-audio" type="checkbox" checked> Sound priority (preview): keep sound playing if picture delivery stalls when tab audio is shared</label>
+    <p class="small">Uses a little extra upload. Some browsers do not yet support this preview.</p>
+    <button id="start" disabled>Choose screen and start a cast</button>
+    <p class="small">Keep this page open and your computer awake. Family members can help forward the cast while watching.</p>
+  </div>
+  </div>
+  </div>
+  </div>
+  <section class="se-board-head"><p class="eyebrow">THE ROOM DIRECTORY</p><h1>Who's sharing<span>?</span></h1><p>Find a room and join the conversation.</p><button data-view-target="entry" type="button">Start a room <span aria-hidden="true">↗</span></button></section>
+  <p id="home-ended-notice" class="notice" role="status" tabindex="-1" hidden>This room has ended.</p>
+  <section id="directory-home-section" class="home-directory" aria-labelledby="directory-heading"><p class="eyebrow se-directory-kicker">ON SAME END</p><div class="section-heading"><h2 id="directory-heading" tabindex="-1">Live rooms</h2><button id="directory-refresh" class="secondary">Refresh rooms</button></div><p id="directory-status" role="status">Loading rooms…</p><div id="home-people" class="home-people" role="group" aria-label="People you follow" hidden></div><section id="directory-request-section" aria-labelledby="directory-request-heading" hidden><h3 id="directory-request-heading">Your join requests</h3><div id="directory-pending" class="directory-grid"></div></section><div id="directory-rooms" class="directory-grid"></div><section id="directory-plans-section" aria-labelledby="directory-plans-heading" hidden><h3 id="directory-plans-heading">Planned</h3><div id="directory-plans" class="directory-grid"></div></section><details id="plan-room" class="plan-room" hidden><summary>Plan a room</summary><form id="plan-form"><label>What it is <input id="plan-title" type="text" maxlength="80" autocomplete="off" required></label><label>When <input id="plan-when" type="datetime-local" required></label><p id="plan-zone" class="small"></p><button type="submit">Put it on Home</button><p class="small">Anyone can see a planned room. It stays until a day after its time. You can plan three at a time.</p></form><p id="plan-status" role="status"></p></details><p class="small">Hosts choose which rooms appear here. If someone sent you a room link, you can open it directly.</p><p class="site-links"><button type="button" class="directory-report" data-open-page="about">About</button> · <button type="button" class="directory-report" data-open-page="rules">House rules</button></p></section>
+  <details class="small" id="home-chat-privacy"><summary>How the room uses chat</summary><p>When the host names the programme in chat, Same End can look up that title and send it with the transcript to OpenAI or DeepSeek for the room’s writing. Guest chat and ordinary replies stay in the room. If you choose Send to room and DeepSeek on an Editor question, your short answer can go to DeepSeek as a hint for a report.</p></details>
+  <section class="home-invitation" aria-labelledby="invitation-heading"><div><h2 id="invitation-heading">Got a link from a friend?</h2><p>Open their link directly, or paste it here.</p></div><div>
+  <label for="invite-input">Room link<input id="invite-input" type="text" autocomplete="off" spellcheck="false" placeholder="Paste the room link"></label>
+  <button id="join" class="secondary" disabled>Join and watch</button>
+  <details><summary>Viewing and data settings</summary><label><input id="join-video-auto" type="checkbox" autocomplete="off" checked> Automatically prepare available video clips</label><label><input id="join-pictures-auto" type="checkbox" checked> Automatically load available pictures</label><span id="join-video-save-status" class="small" role="status"></span><p class="small">Video choices apply across rooms in this browser. You can change your choices after joining.</p><label><input id="forwarding" type="checkbox" checked> Share verified media with room members</label><p class="small">Sharing starts automatically, including on mobile data. While the room is open, this device can upload verified parts of a post as it downloads.</p></details>
+  </div></section>
+</section>
+<dialog id="room-home-dialog" aria-labelledby="directory-heading"><button type="button" id="home-return-room">Return to room</button><p id="home-browse-status" role="status" aria-live="polite"></p></dialog>
+<dialog id="report-dialog" aria-labelledby="report-heading"><h2 id="report-heading" tabindex="-1">Report</h2><form id="report-form"><fieldset><legend>What is wrong?</legend><div id="report-reasons" class="report-reasons"></div></fieldset><label>Anything the site owner should know (optional) <textarea id="report-note" maxlength="300" rows="3"></textarea></label><p class="small">The report says which room, post or person, and your reason. It does not include what was shared or who you are.</p><button type="submit" id="report-send">Send report</button></form><p id="moderation-report-status" role="status"></p><button type="button" class="secondary" id="report-close">Close</button></dialog><dialog id="about-dialog" class="site-page" aria-labelledby="about-heading"><h2 id="about-heading" tabindex="-1">About Same End</h2><p>Same End is a small site where you share what you are watching in a room, with people you follow and people who follow you. It is run by Unsigned Media Ltd and is for adults.</p><h3>Where things are kept</h3><ul><li><strong>Clips, pictures and chat</strong> stay on the devices of the people in the room and pass between them. The site does not store them. When everyone holding a room has closed it, it cannot be reached.</li><li><strong>Your nickname, your key and your lists of people</strong> stay in your browser. Clearing the browser's data loses them.</li><li><strong>The site keeps</strong>, for a room shown on Home, its title, picture, the owner's nickname and public key, and how many people are in. It keeps planned rooms until a day after their time, and reports for 30 days.</li><li>Like any website, its servers see the internet address a request comes from.</li></ul><h3>Three things to know</h3><ul><li><strong>The writing uses an outside AI service.</strong> What a room hears, sees and reads in chat is sent to that service to write the short reports. The site does not keep it; the service handles it under its own terms.</li><li><strong>People in a room can see each other's internet address.</strong> That is how devices connect to each other directly.</li><li><strong>Gone is not secret.</strong> Anyone in a room can screenshot or record it.</li></ul><h3>Notifications</h3><p>If you turn on Tell me, the people you follow hold the address your browser is notified at. It passes through the site when they start a room and is not kept there.</p><h3>What the site owner can and cannot do</h3><p>The site owner can take a room off Home, close a room so that nobody new can join, and refuse a person's key so that it cannot show rooms on Home. The site owner cannot see what was shared in a room and cannot delete anything from someone's own device.</p><h3>Who pays</h3><p>Unsigned Media Ltd pays for it. There are no adverts and no tracking, and nothing about you is sold.</p><h3>Contact</h3><p class="site-contact-line">To report something, use Report on a room, a post or a person. <span class="site-contact" hidden>For anything else, or to complain about a decision, write to <a class="site-contact-link"></a>.</span></p><p class="site-company small" hidden></p><p><button type="button" class="directory-report" data-open-page="rules">House rules</button> <button type="button" class="directory-report" data-open-page="apps">Keep a room for longer</button> <button type="button" class="directory-report" data-open-page="owner" id="owner-open" hidden>Site owner</button></p><button type="button" class="secondary" data-close>Close</button></dialog><dialog id="rules-dialog" class="site-page" aria-labelledby="rules-heading"><h2 id="rules-heading" tabindex="-1">House rules</h2><ol><li><strong>Same End is for adults.</strong> You must be 18 or over to use it.</li><li><strong>Share what you are allowed to share</strong>, and only what you would be content for everyone in the room to see. You are responsible for what you share.</li><li><strong>Never</strong> share sexual content involving anyone under 18, or use Same End to approach a child. This is reported to the National Crime Agency.</li><li><strong>No threats, harassment, bullying or hate</strong>, and nothing that is illegal in the United Kingdom.</li><li><strong>Your room is yours to look after.</strong> You choose who follows you, and you can remove or block anyone.</li><li><strong>Report what breaks these rules.</strong> Report is on every room, post and person. It goes to the site owner, says which room and person, and never includes the content or who sent it.</li><li><strong>The site owner can</strong> take a room off Home, close a room, and refuse a person's key. This is done on the strength of reports, since the site cannot see what is shared.</li></ol><p>If someone is in danger now, call 999.</p><p class="site-contact" hidden>To complain about a decision, write to <a class="site-contact-link"></a>.</p><p><button type="button" class="directory-report" data-open-page="about">About Same End</button></p><button type="button" class="secondary" data-close>Close</button></dialog><dialog id="apps-dialog" class="site-page" aria-labelledby="apps-heading"><h2 id="apps-heading" tabindex="-1">Keep a room for longer</h2><p>Readers can get posts from the owner or another connected device that has a copy and is forwarding it. When the last one goes offline, new readers must wait for one to return.</p><h3>Leave it open</h3><p>A browser tab left open on a computer keeps the room. A phone can suspend a browser tab when you lock the screen or switch apps. Keep Same End visible to continue sharing from the browser.</p><label id="stay-awake-row" hidden><input id="stay-awake" type="checkbox"> Keep this screen on while I am in a room</label><p id="stay-awake-status" class="small" role="status"></p><h3>Keep and Remove</h3><p>In your own room, <strong>Keep</strong> on a post means the limit on your disk never takes it, and <strong>Remove</strong> takes it off the page for everyone. In someone else's room, Keep holds a copy on this device, so the post can still be read here and passed on while the owner is away, and Remove takes it off this device only. The owner's page decides what is in the room: a post the owner removes goes from every device.</p><p>Each device has a limit, 5 GB to begin with, under <strong>Storage on this device</strong> in a room. When it is reached, the oldest posts nobody chose to keep make way.</p><div id="keeper-download" class="keeper-download" hidden></div><button type="button" class="secondary" data-close>Close</button></dialog><dialog id="owner-dialog" class="site-page" aria-labelledby="owner-heading"><h2 id="owner-heading" tabindex="-1">Site owner</h2><form id="owner-form"><label>Owner key <input id="owner-key" type="password" autocomplete="off" required></label><button type="submit">Open</button></form><p id="owner-status" role="status"></p><div id="owner-body" hidden><p class="small">You cannot delete anything from someone's own device. Closing a room stops the site letting anyone new in.</p><h3>Reports</h3><div id="owner-reports"></div><h3>Rooms held off</h3><ul id="owner-rooms"></ul><h3>Keys refused</h3><ul id="owner-keys"></ul></div><button type="button" class="secondary" id="owner-close">Close</button></dialog><dialog id="people-dialog" aria-labelledby="people-heading"><h2 id="people-heading" tabindex="-1">People</h2><p id="people-in-room" role="status"></p><button id="report-room" type="button" class="secondary" hidden>Report this room</button><section id="people-you"><p><span id="person-line"></span> <button type="button" id="person-rename" class="secondary"></button></p><form id="person-form" hidden><label>Nickname <input id="person-nickname" type="text" maxlength="40" autocomplete="off" placeholder="Pick a nickname"></label><button type="submit">Save</button><p class="small">Any nickname will do. It stays in this browser and is shown beside what you post.</p></form><label id="person-zone-field">Your time zone <select id="person-zone"></select></label><div id="tell-me-section" class="tell-me" hidden><button id="tell-me" type="button" class="secondary" aria-pressed="false" aria-describedby="tell-me-status">Tell me when someone I follow starts a room</button><p id="tell-me-status" class="small" role="status"></p></div></section><section id="people-here" aria-labelledby="people-here-heading" hidden><h3 id="people-here-heading">Here now</h3><ul id="people-here-list"></ul><p id="people-here-quiet" class="small"></p></section><section id="people-followers" aria-labelledby="people-followers-heading" hidden><h3 id="people-followers-heading">Following you</h3><p class="small">They can open every room you start that asks first.</p><ul id="people-followers-list" class="people-list"></ul></section><section id="people-following" aria-labelledby="people-following-heading" hidden><h3 id="people-following-heading">You follow</h3><p class="small">You can open their rooms without asking again.</p><ul id="people-following-list" class="people-list"></ul></section><section id="people-blocked" aria-labelledby="people-blocked-heading" hidden><h3 id="people-blocked-heading">Blocked</h3><p class="small">Requests from these people are turned away.</p><ul id="people-blocked-list" class="people-list"></ul></section><section id="people-requests" aria-labelledby="join-requests-heading" hidden>
+  <h3 id="join-requests-heading" tabindex="-1">People asking to join</h3>
+  <button type="button" id="directory-review" class="secondary">Refresh requests</button>
+  <p id="directory-request-status" role="status"></p>
+  <div id="directory-requests"></div>
+</section><p class="site-links"><button type="button" class="directory-report" data-open-page="apps">Keep a room for longer</button></p></dialog>
+<button id="cancel-action" class="secondary hidden">Cancel pending action</button><p id="message" class="notice hidden" aria-live="polite"></p><section id="session-panel" class="hidden"><div class="se-room-head"><div><p class="se-room-label"><i></i> LIVE ROOM</p><h1 id="unified-room-name" tabindex="-1">Room</h1><form id="room-rename" class="room-rename" hidden><label>This room has no name yet <input id="room-rename-input" maxlength="80" autocomplete="off" placeholder="e.g. Spain v England"></label><button type="submit">Save name</button><span id="room-rename-status" class="small" role="status"></span></form><p id="room-presence"><span id="room-people" role="status"></span> <span id="room-peer-connections"></span> <button id="room-check-connections" type="button" class="secondary" aria-controls="transfer-dashboard">Check connections</button></p><p id="room-visibility" class="small" role="status" hidden></p><button id="room-join-requests" type="button" hidden></button><p id="room-reach" class="small" role="status" hidden></p></div><div class="se-room-actions"><button id="host-reconnect" type="button" hidden>Reconnect room</button><div id="host-invite-slot"><div id="unified-invite" hidden><button id="unified-invite-copy" type="button">Copy room link</button><button id="unified-invite-share" type="button" class="secondary">Share room</button><span id="unified-invite-status" role="status"></span></div></div><button id="leave" type="button" class="secondary">Leave room</button></div></div>
+<div id="host-capture-actions" class="hidden"><button id="moments-start" type="button">Share screen and sound</button><p id="host-capture-notice" class="small" role="status" hidden></p></div>
+<button id="shared-tab-sound-retry" class="secondary" type="button" hidden>Enable shared tab sound on this device</button>
+<div id="room-main" class="room-main"><button id="stop" class="secondary hidden">Stop cast</button><div id="watch-stage" class="watch-stage hidden">
+  <label class="compat-control" for="watch-mode">Viewing mode <select id="watch-mode"><option value="highlights" selected>Auto highlights</option></select></label>
+  <div id="stream-primary-controls" class="actions" role="group" aria-label="Stream controls">
+    <button id="stream-sound-choice-jump" class="hidden" type="button" aria-controls="programme-source-choice">Sound needs attention — Show choices</button>
+    <button id="watch-start" type="button">Start stream</button>
+    <button id="watch-stop" class="secondary" type="button">Pause stream</button>
+    <button id="stream-sound" class="secondary" type="button" aria-pressed="false">Enable sound</button>
+  </div>
+  <div class="actions stream-toolbar">
+    <button id="stream-playing-jump" class="secondary" type="button" hidden>Jump to playing clip</button><button id="stream-audio-jump" class="secondary" type="button" hidden>Jump to sound clip</button>
+  </div>
+  <p id="stream-status" role="status">The sharer’s clips and room updates appear here.</p>
+  <p id="stream-sound-note" class="small">Mute or unmute the selected post.</p>
+  <div id="programme-orientation" class="programme-orientation" tabindex="-1" aria-label="Your place in the match">
+    <p id="programme-state" class="programme-state" role="status">Waiting for live sound</p>
+    <div id="programme-source-choice" class="hidden notice" role="region" aria-labelledby="programme-source-choice-title">
+      <h3 id="programme-source-choice-title">Shared sound options</h3>
+      <p id="programme-source-choice-note" role="status"></p>
+      <div id="programme-source-choice-action">
+        <p id="programme-source-switch-warning" class="small">Skips saved commentary you have not heard and starts a new listening position.</p>
+        <button id="programme-source-switch" type="button" class="programme-source-confirm" aria-describedby="programme-source-choice-note programme-source-switch-warning">Follow current shared sound</button>
+      </div>
+    </div>
+    <p id="programme-position" class="small">Programme position unknown. Match minutes are supplied by the sharer when known.</p>
+    <p id="programme-score-age" class="small" hidden></p>
+    <button id="programme-back-live" class="secondary" type="button" aria-describedby="programme-live-note">Back to sound</button>
+    <p id="programme-live-note" class="small">Returns to sound. The position depends on the playback available in this room.</p>
+    <p class="broadcast-photo-credit small">Atmosphere photo: Fleur / Unsplash</p>
+    <audio id="programme-live-audio" preload="none" hidden></audio><audio id="programme-live-audio-alternate" preload="none" playsinline></audio>
+  </div>
+
+
+</div>
+<div id="clip-player-parking">
+  <div id="clip-playback" tabindex="-1">
+    <p id="watch-status" role="status"></p><p id="clip-reconnect-cue" role="status" hidden></p>
+    <details class="clip-caption-details"><summary>Caption and timing</summary><div id="clip-context" class="clip-context hidden"><strong id="clip-context-heading"></strong><p id="clip-context-caption"></p><p id="clip-context-original" class="small hidden"></p><p id="clip-context-time" class="small"></p><p id="clip-context-source" class="small"></p></div></details>
+    <video id="clip-player" class="hidden" playsinline></video>
+    <button id="watch-resume" type="button" hidden>Play this clip</button>
+    <button id="watch-pause-current" class="secondary" type="button" hidden>Pause clip</button>
+    <div id="video-position-controls" hidden><label for="video-seek">Earlier clip position</label><input id="video-seek" type="range" min="0" max="0" step="0.1" value="0" disabled><span id="video-seek-time">Position unavailable</span><button id="video-fullscreen" class="secondary" type="button" aria-label="Enter fullscreen" aria-pressed="false" hidden>Fullscreen</button></div><button id="video-sound" class="secondary" type="button" aria-describedby="video-sound-note">Enable sound</button><p id="video-sound-note" class="small">Mute or unmute the selected post.</p><button id="video-back-live" class="secondary" type="button" hidden>Back to sound</button><p id="video-programme-position" class="small">Programme position unknown.</p>
+
+    <details><summary>Download details</summary><p id="watch-transfer" class="small"></p></details>
+  </div>
+</div>
+<div id="audio-player-parking"><div id="audio-playback" tabindex="-1"><p id="audio-status" role="status"></p><audio id="clip-audio-player" preload="none" hidden></audio><button id="audio-resume" type="button" hidden>Play this audio</button><button id="audio-pause-current" class="secondary" type="button" hidden>Pause this audio</button><div id="audio-position-controls" hidden><label for="audio-seek">Earlier audio clip position</label><input id="audio-seek" type="range" min="0" max="0" step="0.1" value="0" disabled><span id="audio-seek-time">Position unavailable</span><button id="audio-fullscreen" class="secondary" type="button" aria-label="Enter fullscreen" aria-pressed="false" hidden>Fullscreen</button></div><button id="audio-sound" class="secondary" type="button">Enable sound</button><button id="audio-back-live" class="secondary" type="button" hidden>Back to sound</button><p id="audio-programme-position" class="small">Programme position unknown.</p><button id="audio-stop" class="secondary" type="button">Stop audio</button><p class="small">Sound comes from the sharer’s clip. Other posts can prepare while you listen.</p></div></div><div id="room-feed"><div id="room-composer" class="composer" role="region" aria-label="Comment to the room"><h2 class="se-compose-title">Conversation</h2><p id="room-programme-context" class="small" role="status" hidden></p><label id="chat-name-field" class="composer-name">Nickname<input id="chat-name" type="text" maxlength="40" autocomplete="off" placeholder="Pick a nickname"></label><label class="composer-text">Message<input id="chat-text" type="text" maxlength="280" autocomplete="off" placeholder="What&#39;s your take? Paste a link to bring it in."><small id="chat-count" class="post-count" role="status" hidden></small></label><button id="chat-send" disabled>Post</button><button id="post-add" class="secondary" type="button" hidden></button><input id="post-file" type="file" accept="image/*,video/mp4,audio/mp4,audio/x-m4a,.m4a,.mp4" hidden><details class="composer-privacy" id="composer-chat-privacy"><summary>How the room uses chat</summary><p>When the host names the programme in chat, Same End can look up that title and send it with the transcript to OpenAI or DeepSeek for the room’s writing. Guest chat and ordinary replies stay in the room. If you choose Send to room and DeepSeek on an Editor question, your short answer can go to DeepSeek as a hint for a report.</p></details><p id="composer-status" class="small" role="status" hidden></p><p id="post-status" class="small" role="status" hidden></p><div id="page-asks" class="page-asks" aria-label="Files people want to add to your page" hidden></div></div><div id="room-stream"><div class="se-feed-head"><h2 id="se-feed-title">Room feed</h2><button id="room-catch-up" type="button" class="secondary" aria-haspopup="dialog" aria-controls="catch-up-dialog">Catch up</button></div><button id="chat-retry-posts" class="secondary" type="button" hidden>Retry recent posts to connected participants</button><p id="delivery-hold-note" class="delivery-hold-note" role="status" hidden>Video is waiting. Words, pictures and sound take priority when available.</p><p id="shared-post-fallback" class="small" role="status" hidden></p><details id="story-so-far" hidden><summary id="story-so-far-summary">Key moments so far</summary><ol id="story-so-far-list"></ol><p class="small">From posts received on this device.</p></details><div id="kept-page-controls" hidden></div><ol id="room-timeline" tabindex="0" aria-label="Room feed in pages, read from the top"></ol><details id="transcript-pending" hidden><summary>More from the programme</summary><p class="small">These signed excerpts may be incomplete or separated by a gap; automatic words and timing may be wrong.</p><div id="transcript-pending-content"></div></details><p id="timeline-announcement" class="sr-only" role="status" aria-live="polite"></p><details id="room-controls" class="room-rail"><summary>Room settings</summary><div id="room-rail"><div id="viewer-invite-slot"></div><div id="clips-panel" class="hidden"><div id="clip-host" class="hidden"><h2>Screen sharing settings</h2><p>To include sound, choose a browser tab and enable its sound-sharing option. Keep this page open while sharing.</p><label>Source note (optional)<input id="moments-source-note" type="text" autocomplete="off" aria-describedby="moments-source-note-help" placeholder="What are you sharing?"><span id="moments-source-note-help" class="small" role="status"></span></label><p class="small">Added to clips from the next screen you share. Stop sharing to change it.</p><p id="moments-status" role="status">Text follows the action. Video highlights appear when there is a moment worth replaying. During a recognised advert break, earlier clips can keep downloading.</p><p id="moments-connection" class="small" role="status"></p><p id="moments-audio-status" class="small" role="status"></p><details id="clip-ai-options"><summary>Automatic transcript and AI options</summary><label><input id="screen-reading-opt-in" type="checkbox" checked> <span id="screen-reading-label">Read the scoreboard or round number on this device</span></label><p id="screen-reading-help" class="small">A local recogniser (about 7 MB) checks the edges of the picture for a score, clock or round number. It can label a goal heard in the commentary or add a score update to the room. With shared sound, commentary and crowd reaction determine clip timing. If the host shares a silent picture, a confirmed score change can suggest a replay. Small or old scoreboards can give misleading readings.</p><p id="screen-reading-status" class="small" role="status"></p><p id="screen-reading-result" hidden><span id="screen-reading-text"></span> <button id="screen-reading-use" type="button" class="secondary">Put in my message box</button></p>
+<label><input id="transcript-opt-in" type="checkbox" checked> Add an automatic English transcript of shared audio to this room</label><p class="small">On by default after you select a tab with sound. Text is generated on this device and shared with connected room participants; it may contain mistakes. Participants receive new entries while connected. It stays in memory. Shared audio offsets start when this capture begins and are not a match clock. Timing between words and clips is estimated when available.</p><button id="transcript-prepare" class="secondary" type="button">Retry English model</button><p id="transcript-status" role="status">The English model (about 31 MB) prepares automatically after you share a tab with sound and may be cached on this device. Transcription uses extra laptop processing power and memory and may take 15–25 seconds or longer to appear, depending on your device. Turn it off if your device struggles.</p><label><input id="commentary-opt-in" type="checkbox" checked> Add AI commentary and possible moments using OpenAI or DeepSeek</label><div id="richer-feed-settings" hidden><label><input id="background-opt-in" aria-describedby="background-help" type="checkbox" checked> Add “Worth knowing” background and pictures from Wikipedia</label><p id="background-help" class="small">Cards can cover a spoken name, or the programme and cast in your selected listing. The exact film title and year or TV series help the search. Our gateway sends Wikipedia one name at a time. Pictures load from Wikimedia, which sees each viewer’s browser address. The search can pick the wrong page. A card appears at most every three minutes.</p><label><input id="takes-opt-in" aria-describedby="takes-help" type="checkbox" checked> Add the editor’s opinions (“Hot take”)</label><p id="takes-help" class="small">A labelled opinion from the editor can appear after a report, at most every three minutes.</p></div><p class="small">On by default. While local transcription is active, its text is sent to the external OpenAI or DeepSeek service to write the room's live posts and suggest possible moments from that audio. The editor can include your source note, the programme listing, recent AI posts (including sharer edits), its notebook and review feedback to follow developing stories. You can turn this off before sharing. AI commentary sends text. Turning this off, stopping transcription or leaving cancels pending work, but cannot undo text already disclosed or charges already incurred. If AI is unavailable, local transcripts, clips and chat can continue.</p><p id="commentary-status" role="status">Off</p><p id="report-status" role="status"></p><label><input id="clip-caption-opt-in" type="checkbox" checked> Add sampled speech recognition and AI descriptions to new clips</label><p class="small">On by default. The English model prepares automatically. A complete-looking recognised passage may be shared with the room and saved on this device as the clip's transcript. Up to two 10-second audio samples from each completed clip are transcribed on this laptop. Only that sampled text is sent to OpenAI or DeepSeek. No audio, video, screenshots or chat are sent. The caption covers the sampled ranges, not the whole clip. Original captions stay. If the service reports a temporary failure, the app may retry once; each text request can incur a provider charge. Switching off cancels pending work; text already sent cannot be recalled.</p><p id="clip-caption-status" role="status">Written clip captions are off.</p></details><label><input id="clip-export-opt-in" type="checkbox" checked> Allow room members to share selected video, audio or images from my tab outside this room</label><p class="small">Switching this off sends a withdrawal; a disconnected member’s permission expires within 30 seconds. Copies already shared cannot be recalled.</p><label><input id="clip-still-opt-in" type="checkbox" checked> Share pictures from clips and between highlights</label><p id="clip-still-status" class="small" role="status">Pictures from the shared tab go directly to people in the room.</p><label><input id="clip-audio-opt-in" type="checkbox" checked> Share sound-only versions of new clips too</label><p id="clip-audio-source-status" class="small" role="status">Sound clips are made locally from selected clips with shared audio. Choose Play to listen. Temporary browser copies may also save them on this device.</p></div><p id="clip-picture-status" class="small" role="status"></p><button id="clip-download-cancel" class="secondary hidden">Cancel download</button><p id="clip-status" role="status"></p></div>  <details class="stream-help"><summary>How the feed works</summary><p class="small">New posts appear as they arrive. Media is prepared when possible and plays only when you choose Play. Choose Load picture when it is offered. Choose Open image to see it larger. Times show when a post was shared or received; they are not the match clock. Automatic transcripts may contain mistakes.</p><p class="small">Your place and message draft stay put while you read or watch. Choose a page number to turn the page. The last number opens the newest posts.</p></details><section id="host-panel" class="hidden"><details id="directory-host">
+  <summary>Room access</summary>
+  <h3>Homepage listing</h3>
+  <p id="directory-host-status" role="status"></p>
+  <p class="small">Listing shows the title, description and host name on the homepage.</p>
+  <form id="directory-listing">
+    <label>Room title<input name="title" maxlength="80" required></label>
+    <label>About this room<textarea name="description" maxlength="400" required></textarea></label>
+    <label>Host display name<input name="host" maxlength="60" required></label>
+    <label><input name="listed" type="checkbox"> List this room for everyone on Home</label>
+    <p class="small">Your followers can find your room even when the public listing is off.</p>
+    <fieldset id="directory-join-setting" class="se-entry-join"><legend>From the homepage</legend>
+     <label><input type="radio" name="join" value="open" checked> Anyone can join</label>
+     <label><input type="radio" name="join" value="ask"> People ask me first</label>
+    </fieldset>
+    <label id="directory-cover-setting" hidden><input name="cover" type="checkbox"> Show the latest feed photo on my public room card, including while I’m away</label>
+    <button type="submit" id="directory-save">Save listing</button>
+    <button type="button" id="directory-unlist" class="secondary">Hide from homepage</button>
+  </form>
+  <p class="small">Hiding the listing removes its homepage link. Invitations and links shared by members can still work.</p>
+  <h3>Member and post links</h3>
+  <p id="direct-links-help" class="small">These are the links members copy from the room and its posts. Turning them off makes homepage visitors ask first even if you selected “Anyone can join”. Your room invitation below still works.</p>
+  <p id="direct-links-status" role="status"></p>
+  <button type="button" id="direct-links-revoke" class="secondary" aria-describedby="direct-links-help">Turn off member and post links</button>
+  <button type="button" id="direct-links-enable" class="secondary" aria-describedby="direct-links-help">Enable new member and post links</button>
+  <button type="button" id="room-access-refresh" class="secondary">Check access settings</button>
+</details><h2 id="host-title" class="legacy-session">Your cast</h2><div id="host-media"><p id="publisher-state" role="status">Preparing…</p><p id="host-profile" class="notice" role="status"></p><video id="preview" autoplay muted playsinline></video></div><label>Room invitation for guests<input id="invite-output" type="text" readonly></label><button id="copy" class="secondary legacy-session">Copy invitation</button><p class="small">Send this link to your guests. They can join and chat while you’re here.</p></section>
+<section id="viewer-panel" class="hidden"><h2 id="viewer-title" class="legacy-session">Family cast</h2><div id="viewer-media"><p id="viewer-profile" class="notice" role="status">Waiting for the source profile.</p><video id="player" controls playsinline></video><div class="actions"><button id="play">Enable sound and play</button><button id="pause" class="secondary">Pause</button></div><p id="playback-state" role="status">Waiting for the source</p><details><summary>Viewer delivery health</summary><p class="small">Local measurements only. The received data rate is not your connection capacity. Chunk bursts, cached data and earlier transfers can affect comparisons. The buffer shows media buffered at the picture’s current position; zero can also indicate a gap. A healthy buffer with dropped frames can suggest a playback issue.</p><pre id="delivery-report">Measuring</pre><p id="delivery-suggestion" class="small hidden">If this continues, the host can choose Use Less Data before starting a new cast. Sound settings stay the same.</p><button id="copy-delivery" class="secondary">Copy report</button><span id="copy-delivery-status" role="status"></span></details><p class="small">A small delay gives the group time to share verified video. Pausing is your choice; extended pauses may require Rejoin live.</p></div></section>
+<div id="match-panel" class="hidden"><div id="match-context"></div><p id="match-status" class="small" role="status">Waiting for sharer notes.</p><button id="match-refresh" class="secondary" type="button">Check for earlier sharer notes</button></div>
+<button id="rejoin" class="secondary">Reconnect to room</button><details class="connection-summary"><summary>Connection details</summary><div id="swarm" class="swarm hidden"><span id="swarm-dots" class="swarm-dots" aria-hidden="true"></span><span id="swarm-label"></span></div><p id="chat-status" class="small"></p><div class="status-grid"><div><strong>Connection</strong><p id="connection-state">Finding peers</p></div><div id="reserve-panel"><strong>Picture reserve</strong><p id="buffer-state">Waiting for video</p></div><div><strong>Room</strong><p id="members-state">Room count unavailable</p></div></div></details><details id="transfer-dashboard" class="transfer-dashboard"><summary>Connection and transfers</summary><p class="small">What this device has lately sent and received for clips, pictures and sound, not counting messages. Zero means nothing was measured, not that the connection is down. Sent means handed to the connection, not that it has arrived.</p><dl id="transfer-dashboard-values" class="transfer-dashboard-values"></dl><p class="small">Connected people may be paused or away. Saved copies are counted on this device only.</p></details><details><summary>Viewing and data settings</summary><details id="viewing-options"><summary>Playback and downloads</summary><label id="cloud-ladder-option" hidden><input id="cloud-ladder-enabled" type="checkbox" checked> Allow private cloud processing of my shared clips</label><p id="cloud-ladder-explanation" class="small" hidden>Paid processing starts on when the service is available. Shared clip media is uploaded for processing and cloud copies are scheduled for deletion after two days. Your choice is remembered on this device. Viewers receive copies from participants, and their devices choose an available size automatically.</p><label for="media-quality">Picture size <select id="media-quality"><option value="auto">Automatic</option><option value="less-data">Use less data</option><option value="best-picture">Best available picture</option></select></label><p class="small">Automatic uses a tiny copy on phones and slow connections when one is ready. Choose Best available picture to request the original when available. Your current clip keeps playing when this setting changes.</p><label><input id="stream-video-auto" type="checkbox" autocomplete="off" checked> Automatically prepare available video clips</label><label><input id="stream-video-key-only" type="checkbox" autocomplete="off"> Save data: prepare video only for key moments</label><span id="stream-video-save-status" class="small" role="status"></span><p id="video-bytes-state" class="small" role="status"></p><label><input id="clip-pictures-auto" type="checkbox" checked> Show programme and clip pictures automatically</label><p class="small">Available pictures load automatically within the delivery allowance. You can also choose one without downloading its video.</p><details id="clip-storage"><summary>Temporary browser copies</summary><label><input id="clip-storage-opt-in" type="checkbox"> Try to keep temporary room posts, clips and audio in this browser</label><p class="small">This browser can save some posts, drafts and media. Someone who reopens the room in this browser profile with the same role can see your drafts. Saved posts are available if you rejoin before expiry. Turning this off deletes this browser’s copies. Other participants may still have their copies.</p><button id="clip-storage-retry" class="secondary" type="button" hidden>Retry temporary storage</button><button id="clip-storage-delete" class="secondary" disabled>Delete this room’s temporary copies</button><p id="clip-storage-status" role="status"></p></details></details><pre id="diagnostics">Waiting</pre></details><div id="room-privacy-slot"></div></div></details></div></div></div></section>
+<footer><div id="home-privacy-slot"><details id="privacy-disclosure"><summary>Privacy and sharing</summary>
+<p>A valid invitation lets you join while the room is open. The host shares the tab. Everyone in the room can watch and chat. Browser and network support can vary.</p>
+<p id="private-sharing-disclaimer">Only share content you are entitled to share. Media travels between room participants; if enabled, OpenAI or DeepSeek can receive transcript text, the sharer's source note, recent AI posts and the editor’s notes, and team codes, score, clock or round number read from the shared picture. When the host identifies a programme in chat, its title can also reach the listing services and the writing provider. Guest chat and ordinary replies stay in the room. If you choose Send to room and DeepSeek on an Editor question, your short answer can go to DeepSeek as a hint for a report.</p>
+</details></div><p id="service-ownership">Same End is owned and provided by Unsigned Media Ltd.</p>
+</footer>
+<dialog id="catch-up-dialog" aria-labelledby="catch-up-title">
+<div class="catch-up-content">
+<div class="catch-up-heading"><h2 id="catch-up-title">Catch up</h2><button id="catch-up-close" class="secondary" type="button" autofocus>Close</button></div>
+<p class="small" id="catch-up-coverage"></p>
+<ol id="catch-up-posts"></ol>
+</div>
+<div class="catch-up-notice"><p id="catch-up-status" role="status"></p>
+<button id="catch-up-refresh" type="button" hidden>Show latest updates</button></div>
+</dialog>
+<script src="/app.js"></script>
+</body>
+</html>
+
+

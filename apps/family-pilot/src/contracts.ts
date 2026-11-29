@@ -1,0 +1,112 @@
+import type {SharedSendArbiter} from './shared-send-arbiter';
+import type {ExperimentalAudioRemux} from './experimental-audio';
+import type {AudioTimebase} from './audio-mp4-timing';
+import type {VideoFragmentTime} from './video-mp4-timing';
+import type {AudioSample} from 'mediabunny';
+export type Track = 'muxed';
+export interface MediaInput {
+  kind: 'init' | 'media'; track: Track; sequence: number;
+  mediaStartMs: number; durationMs: number; mime: string;
+  codecConfigId: string; bytes: Uint8Array;
+}
+export interface ObjectDescriptor {
+  kind: 'init' | 'media'; track: Track; sequence: number;
+  mediaStartMs: number; durationMs: number; mime: string;
+  codecConfigId: string; lengthBytes: number; infoHash: string; sha256: string;
+}
+export interface LiveHead {
+  version: 'semk2-pilot/1'; roomId: string; epochId: string; sequence: number;
+  issuedAtMs: number; expiresAtMs: number; ended: boolean;
+  objects: ObjectDescriptor[]; signature: string;
+}
+export interface SignalMessage {type: 'signal'; to: string; data: unknown}
+export interface PeerInfo {id: string; role: 'host' | 'viewer'; forwarding: boolean; roomChatVersion?: 1}
+/** Local-only observations of application delivery; never a network capacity estimate.
+ * remote-start means a request left a peer link, with no delivered-byte claim. */
+export interface PeerDeliveryObservation {
+  kind: 'start' | 'remote-start' | 'progress' | 'complete' | 'failed' | 'cancelled' | 'path-reset';
+  id: number; atMs: number; startedAtMs: number; expectedBytes: number;
+  remoteVerifiedBytes: number; pathEpoch: number;
+}
+export interface PeerOptions {
+  selfId: string; roomId: string; iceServers: RTCIceServer[];
+  sharedSender?: SharedSendArbiter;
+  /** Local-only advisory classification, captured once per accepted serving transfer. */
+  preferUploadObject?: (hash:string,peerId:string)=>boolean;
+  chatAllowed?: (peerId:string)=>boolean;
+  onChatState?: (peerId:string,ready:boolean)=>void;
+  onChatMessage?: (peerId:string,raw:string)=>void;
+  canServe?: boolean | (() => boolean);
+  // Local-only ownership check; never part of the signaling wire payload.
+  sendSignal: (peerId: string, data: unknown, current?: () => boolean) => void;
+  onSignalError?: () => void;
+  onState: (peerId: string, state: string, detail?: string) => void;
+  onStats?: (stats: Record<string, number | string>) => void;
+  onDelivery?: (event: PeerDeliveryObservation) => void;
+  cacheEviction?: 'lru' | 'media-first';
+  maxObjectBytes?: number; maxCacheBytes?: number; cacheTtlMs?: number; expireInit?: boolean; canServeHash?: (hash:string,peerId:string)=>boolean; authorizeObject?: (hash:string,peerId:string)=>Promise<boolean>; loadObject?: (hash:string,peerId:string)=>Promise<{descriptor:ObjectDescriptor;bytes:Uint8Array}|undefined>;
+}
+/** Internal clip staging lease. Cached bytes are untrusted until reverified by the engine. */
+export interface ObjectResumeLease {
+  get(index:number):Uint8Array|undefined;
+  put(index:number,bytes:Uint8Array):boolean;
+  alive():boolean;
+  invalidate?():void;
+}
+/** Piece hashes are verified; the complete object is not verified until fetch resolves. */
+export type ObjectFetchProgress = {verifiedBytes:number; totalBytes:number; remoteVerifiedBytes?:number};
+export interface PeerEngine {
+  connect(peerId: string, initiator: boolean): Promise<void>;
+  sendChat(peerId:string,raw:string,current?:()=>boolean): boolean;
+  handleSignal(peerId: string, data: unknown): Promise<void>;
+  put(input: MediaInput): Promise<ObjectDescriptor>;
+  fetch(descriptor: ObjectDescriptor, suppliers: string[], signal?: AbortSignal, onProgress?: (progress:ObjectFetchProgress)=>void, resume?:ObjectResumeLease): Promise<Uint8Array>;
+  /** Resolves when already-started piece digest work has actually settled. */
+  whenDigestsSettled?():Promise<void>;
+  has(infoHash: string): boolean;
+  /** Inspect cache without extending an entry lifetime or changing LRU order. */
+  peek?(infoHash: string): boolean;
+  /** Inspect a non-expired cache entry without purging or updating it. */
+  inspectCache?(infoHash:string): boolean;
+  drop(infoHash: string): void;
+  closePeer(peerId: string): void;
+  stats(): Record<string, number | string>;
+  /** Read counters without purging, fetching or touching the cache. */
+  peekStats?(): Record<string, number | string>;
+  peekPeers?(): {id:string;identity:object;channel:string;state:string;bytesSent:number;bytesReceived:number}[];
+  close(reason?:'reconnect'): void;
+}
+export interface MuxedTimingObject {sequence:number; mapping:AudioTimebase; fragment:VideoFragmentTime}
+export interface PublisherOptions {
+  onObject: (object: MediaInput) => Promise<void>;
+  onState: (state: string, detail?: string) => void;
+  signal: AbortSignal; width?: number; height?: number; frameRate?: number;
+  /** Use native track timestamps instead of the fixed-rate sampling timer. */
+  videoFrameTiming?: 'native';
+  videoBitrate?: number; audioBitrate?: number; fragmentSeconds?: number;
+  /** Presentation time of encoded AAC packets for local clip capture diagnostics. */
+  onAudioPacket?: (mediaSeconds: number) => void;
+  /** Local opt-in experiment; auxiliary objects are never delivered through onObject. */
+  experimentalAudio?: ExperimentalAudioRemux;
+  /** Borrowed timestamped PCM before the primary encoder; observer must clone synchronously to retain it. */
+  onAudioSample?: (sample: AudioSample) => void;
+  /** Optional C3 metadata side path; never blocks ordinary publisher delivery. */
+  onMuxedTimingObject?: (object:MuxedTimingObject)=>Promise<void>;
+  onMuxedTerminalAudioOnly?: (sequence:number)=>Promise<void>;
+  onMuxedTimingError?: (error:Error)=>void;
+  /** Bounds on when media time zero was captured. 'earliest' is called immediately before the encoder pipeline starts
+   * reading the tracks (encoder preparation is already over); 'latest' when the first encoded audio or video packet is seen.
+   * Observation only: a throwing observer is ignored. */
+  onMediaOrigin?: (bound:'earliest'|'latest')=>void;
+}
+export interface MuxedTimingStatus {state:'inactive'|'finished'|'failed'|'cancelled';detail?:string}
+export interface Publisher {stop(): Promise<void>; muxedTimingSettled?():Promise<MuxedTimingStatus>}
+export interface PlayoutOptions {
+  element: HTMLVideoElement; onState: (state: string, detail?: string) => void;
+  onStats?: (stats: Record<string, number | string | boolean>) => void;
+}
+export interface Playout {
+  append(descriptor: ObjectDescriptor, bytes: Uint8Array): Promise<void>;
+  play(): Promise<void>; pause(): void; end(): void; close(): Promise<void>;
+  stats(): Record<string, number | string | boolean>;
+}

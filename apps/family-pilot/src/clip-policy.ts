@@ -1,0 +1,48 @@
+import {roundElapsed, type RoundClock} from './clip-clock';
+/** Retained room payloads; engine caches, capture drafts and active players have separate bounds. */
+export const CLIP_ROOM_RETAINED_BYTES = 32 * 1024 * 1024;
+export const CLIP_ROOM_CARD_LIMIT = 64;
+/** Small inventory frames remain within the existing private room message budget. */
+export const CLIP_INVENTORY_CHUNK = 12;
+export const CLIP_AVAILABILITY_TTL_MS = 30_000;
+export const CLIP_INVENTORY_REFRESH_MS = 10_000;
+export const MOMENT_DRAFT_MS = 30_000;
+export const MOMENT_BASELINE_MS = 60_000;
+export const MOMENT_PUBLICATION_LIMIT = 6;
+export const MOMENT_PUBLICATION_WINDOW_MS = 300_000;
+
+/** How often the sharer's laptop offers clips to the room.
+ * baselineMs: a routine clip only after this long with no clip at all. openingHoldMs: no routine clip this soon after
+ * capture starts, so the words lead. limit per windowMs bounds every kind of clip. suppressed(): true during an
+ * advertising break, when nothing is cut. */
+export type ClipPacing = {baselineMs:number; openingHoldMs:number; limit:number; windowMs:number; firstBaselineMs?:number; lowPriorityLimit?:number; suppressed?:()=>boolean; blocked?:(startMs:number,endMs:number)=>boolean};
+/** The original cadence: a clip at once, then one a minute. Kept as the default for callers that pass no pacing. */
+export const ROUTINE_PACING:ClipPacing = {baselineMs:MOMENT_BASELINE_MS, openingHoldMs:0, limit:MOMENT_PUBLICATION_LIMIT, windowMs:MOMENT_PUBLICATION_WINDOW_MS};
+/** A first look after two quiet minutes, then five minutes since the last published clip.
+ * Keep two slots in the ten-minute window for more important events. */
+export const HIGHLIGHT_PACING:ClipPacing = {
+  openingHoldMs:120_000, firstBaselineMs:120_000, baselineMs:300_000,
+  limit:4, windowMs:600_000, lowPriorityLimit:2,
+};
+
+/** The room's default since ADR-111: video and pictures carry more of the programme now the feed carries no transcript.
+ * A first look after 45 seconds, a routine clip after two quiet minutes, and up to eight clips in ten minutes, three of
+ * them kept for the moments that matter. Retained room bytes and the card limit above still bound the total. */
+export const RICHER_PACING:ClipPacing = {
+  openingHoldMs:45_000, firstBaselineMs:45_000, baselineMs:120_000,
+  limit:8, windowMs:600_000, lowPriorityLimit:5,
+};
+
+/** In a film or drama the score swells often, so only a long, strong rise in the sound asks for a clip (ADR-080).
+ * The numbers come from one film, Sintel, where they keep the long loud passages and drop the short swells. */
+export const DRAMA_SOUND_CUE = {minRiseDb:15, minMs:5_000} as const;
+export const dramaSoundCue = (event:{startMs:number; endMs:number; levelRiseDb:number}):boolean => event.levelRiseDb>=DRAMA_SOUND_CUE.minRiseDb&&event.endMs-event.startMs>=DRAMA_SOUND_CUE.minMs;
+
+/** Shared across continuous and fallback capture, including recorder restarts. */
+export function createClipPublicationBudget(pacing:ClipPacing,now:()=>RoundClock){
+ let entries:RoundClock[]=[];
+ const prune=()=>{const clock=now();entries=entries.filter(at=>roundElapsed(at,clock)<pacing.windowMs)};
+ const canReserve=(low:boolean)=>{prune();return entries.length<pacing.limit&&(!low||pacing.lowPriorityLimit===undefined||entries.length<pacing.lowPriorityLimit)};
+ return {canReserve,reserve(low:boolean){if(!canReserve(low))return false;entries.push(now());return true},count(){prune();return entries.length}};
+}
+export type ClipPublicationBudget=ReturnType<typeof createClipPublicationBudget>;

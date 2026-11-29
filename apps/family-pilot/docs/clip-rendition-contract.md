@@ -1,0 +1,21 @@
+# Optional clip rendition contract
+
+Historical contract status: this was a pure, unwired candidate and did not itself publish, transfer, select, encode or play a rendition. See the dated integration note below. The existing signed `semk2-clip/1` parent remains the timeline and replay identity. A future sender must not broadcast the embedded child as another clip card.
+
+A `semk2-clip-rendition/1` envelope uses a separate Ed25519 signing domain and binds its room and source key, parent clip ID, parent signature, parent manifest SHA-256, fixed `small-video/1` identifier, issue/expiry times, and a fully signed child `semk2-clip/1` card. Both original cards are independently validated. The child has a different clip ID, the same caption and expiry, an issue time no earlier than the parent, and duration within 250 ms of the parent. Envelope issue time follows the child and is before the common expiry. The envelope is at most 4096 encoded bytes. The child's total media plus manifest must be strictly smaller than the parent's equivalent total and at most 2 MiB. Exact fields and defensive immutable snapshots prevent ambiguous metadata or later caller mutation.
+
+Before parsing, the rendition manifest validator checks the supplied bytes against both hashes and the length in the signed child manifest descriptor. It then applies the existing `semk2-clip-manifest/1` object, sequence, size, codec and timing rules to the child. The caller must still verify each media object's bytes against its own descriptor before use. A signature authenticates the source's binding; it does not prove scene equivalence, decoding, actual encoded dimensions, audio continuity or source-time alignment.
+
+Future integration needs separately reviewed representation-aware ownership, bounds, authorization, inventory, forwarding and resume. It must keep original progress intact and preserve live-audio and user-intent fences. Out-of-order delivery and compatibility with old clients require real integration evidence. No smaller encoder, audio ladder, playback, delivery benefit or release qualification is claimed here.
+
+
+## Integration note — 11 November 2026
+
+The family pilot now contains optional host preparation, signed rendition inventory and per-clip selection. Following a settled automatic original transfer interrupted to protect live audio, the draft fallback may select an authenticated smaller child only when its remaining payload is strictly less than the original's retained-piece remainder. It uses a fresh delivery admission and keeps the parent as the visible moment. Two same-family resume reservations share the existing retained-memory limit; original progress is retained until the child is verified and committed. A classified resumable child failure or audio-safety hold keeps both live entries; a fatal child integrity failure invalidates the child entry only and preserves an unexpired original. This is code-level integration, not proof of native codec behavior, constrained-network delivery, physical listening or owner acceptance. The original contract validation and historical qualification conditions above remain in force.
+
+
+## Persistent clip-family integration — 11 November 2026 (qualification pending)
+
+A completed child may be saved in the temporary clip store with its exact signed parent card and envelope. The stored card and descriptors identify the actual child. On restoration, validating this metadata and all bytes must create one parent timeline moment and a selectable child; it must not fabricate an original payload or a second moment. Reads and serving revalidate the stored write ID, namespace epoch, expiry and integrity. Child inventory and withdrawals distinguish memory and verified disk availability; metadata alone is not an available copy.
+
+The internal database changes do not change `semk2-clip/1` or `semk2-clip-rendition/1`. The existing per-room/global quota and thirty-minute signed expiry remain. See [ADR-015](../../../docs/decisions/015-temporary-clip-storage.md) for atomic migration and rollback behavior, failure preservation and the required source/IndexedDB/reloaded-peer evidence. Physical-device and full-event acceptance remain separate.

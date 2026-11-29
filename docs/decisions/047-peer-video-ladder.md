@@ -1,0 +1,31 @@
+# 047. Bounded signed peer video ladder
+
+Status: local implementation and targeted tests; deployment and device acceptance remain open.
+
+A clip retains its signed original. Its source may independently sign up to three optional video representations: tiny, small and medium. Legacy `small-video/1` occupies the small slot. A `semk2-clip-rendition/2` envelope uses its own signature domain and binds the exact signed original, manifest digest, room, source, duration and expiry. Each child is smaller than the original, subject to tier-specific byte, dimension and frame-rate ceilings. Profile dimensions, frame rate and codec are source declarations, not proof of the contents of the encoded stream. When the optional signed exact MIME is present, the receiver also requires it to match the verified manifest; a missing MIME is unknown, not evidence of decoder support. Receiving and decoding the actual media remain separately verified operations. The AVС MP4 clip manifest and object integrity rules continue to apply. Audio-only and image ladders are not supported by this protocol.
+
+Peers exchange `clip-ladder-hello/2` before transmitting v2 envelopes. The v1 hello and small-video envelope remain available to legacy peers; an unnegotiated v2 envelope is rejected. Original and child objects travel through the existing encrypted peer paths, including TURN-assisted peer links where required; coordinator state contains only signed metadata commitments, never video bytes. Room expiry and existing retained-byte and storage quotas apply to all copies.
+
+For additional publishers, the authenticated coordinator commits each exact envelope digest under the same source grant and parent digest, with an immutable profile slot. The v1 commitment remains untouched. A holder must validate the signed parent and child, retrieve the matching current commitment for that exact profile and verify all objects before restoring or forwarding a copy. Metadata-only snapshots are requested one profile at a time to stay within the existing 32 KiB signalling frame. A completed disk copy is not inferred from a signed descriptor or inventory claim.
+
+## Automatic picture choice
+
+Automatic first chooses among compatible complete copies on the viewer. On phone-sized screens and slow connections it prefers tiny among those local copies. If a transfer is needed, it prefers an eligible tiny copy from a reachable supplier, subject to the saved-progress rule below. The legacy output of the local 320 × 180 converter is also eligible. Browser data-saving and effective connection hints supplement the established peer delivery estimate. A partly saved copy can finish when it needs fewer new bytes. When there is no eligible tiny copy, selection uses the available copies without waiting for conversion. Best available picture can request the original while it is available, subject to existing live-audio protection. The selection does not change an active playback session or the publisher’s cloud opt-in.
+
+## Adversarial review and remaining qualification
+
+- A swapped room, source, parent signature or manifest, altered profile, altered child, duplicate slot, too-large child, corruption, stale grant or mismatched commitment must fail closed. Tests cover the signed contract and two separately committed children restored and forwarded after source departure; removing one commitment blocks that child's object authority. A v1-only exchange and rejection of unnegotiated v2 are tested.
+- Profile declarations do not inspect actual coded dimensions, frame rate or pixel content. The ingest pipeline must independently verify its output and must not upscale; a hostile source can sign inaccurate claims. Decoder capability and successful playback are separate checks.
+- This does not prove every simultaneous connection, mobile browser, sleep/reconnect, TURN route, quota eviction or physical-device playback. Test those under the intended deployment before release.
+- The shared local post companion is readable without adding fields to the legacy post record, but an older app rewriting that same disk row can discard the v2 companion. Coordinators must be upgraded consistently: an older server process writing a room can discard unknown v2 metadata. Do not claim mixed-version rolling deployment durability without a migration/fencing strategy.
+- An optional child may be unavailable, evicted or uncommitted; the original remains a separate representation. Long-running index syncs and failed capability messages can delay discovery. No central media fallback is introduced.
+
+## Recovering from an error after Play
+
+When a viewer presses Play and the decoder reports a decode error, the player can retry the exact file once. If the browser reports that it cannot play that format, it can go directly to a different representation. When choosing a smaller copy, consider every current child signed for that parent and publisher. Prefer a complete copy on this device, then the smallest eligible peer copy. A known unsupported MIME, the failed manifest, or an unavailable copy must not hide later candidates. During disconnection, recovery can read only verified local media.
+
+The existing selected-child fallback can still try its original. A size reduction is required when moving down the ladder. The final alternate gets one attempt. Pause, replacement playback intent, leaving the room and expiry still take precedence. The [matched playback trials](../verification/video-decoder-recovery-20261118.md) cover recovery from the original into saved small and medium copies.
+
+## Returning to a paused video
+
+In Automatic, a deliberate Play should resume the latest applicable bookmark for the post when its exact signed file is complete, locally readable and compatible. Choosing a different local size purely because the screen is small can lose the viewer's place. The timestamp remains tied to the exact media digest. Best picture and Less data retain their ordinary selection rules, and Get and automatic preparation continue using their transfer policy. The [cellular return trial](../verification/reopen-bookmarked-rendition-20261118.md) records a case where both files were saved before closing the tab.

@@ -1,0 +1,909 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Isolated Same End metadata signaling; no media origin.",
+  "Parameters": {
+    "ArtifactBucket": {
+      "Type": "String",
+      "Description": "Existing private deployment artifact bucket"
+    },
+    "ArtifactKey": {
+      "Type": "String"
+    },
+    "CreateSecret": {
+      "Type": "String",
+      "NoEcho": true,
+      "MinLength": 43,
+      "MaxLength": 128,
+      "AllowedPattern": "[A-Za-z0-9_-]+"
+    },
+    "HolderLookupEnabled": {
+      "Type": "String",
+      "Default": "0",
+      "AllowedValues": [
+        "0",
+        "1"
+      ],
+      "Description": "Optional room-scoped ephemeral holder discovery."
+    },
+    "DeliveryPolicyJson": {
+      "Type": "String",
+      "Default": "",
+      "MaxLength": 2048,
+      "Description": "Optional versioned delivery policy JSON; invalid values use conservative defaults."
+    },
+    "IceServers": {
+      "Type": "String",
+      "Default": "[{\"urls\":\"stun:stun.l.google.com:19302\"}]",
+      "Description": "Optional ICE server configuration JSON; do not put long-lived credentials here."
+    },
+    "DeepseekKey": {
+      "Type": "String",
+      "NoEcho": true,
+      "Default": "",
+      "MaxLength": 512,
+      "Description": "Optional server-only DeepSeek API credential; never supplied to browsers"
+    },
+    "AiFrontendOrigin": {
+      "Type": "String",
+      "Default": "",
+      "Description": "Exact existing frontend HTTPS origin for the text-AI endpoint"
+    },
+    "AdditionalFrontendOrigins": {
+      "Type": "String",
+      "Default": "[]",
+      "Description": "JSON array of up to eight exact HTTPS frontend origins."
+    },
+    "PublicCreationEnabled": {
+      "Type": "String",
+      "Default": "false",
+      "AllowedValues": [
+        "true",
+        "false"
+      ],
+      "Description": "Enable anonymous creation of private invitation rooms."
+    },
+    "PublicIdentitySecret": {
+      "Type": "String",
+      "NoEcho": true,
+      "Default": "",
+      "MaxLength": 128,
+      "AllowedPattern": "[A-Za-z0-9_-]*",
+      "Description": "Independent secret for short-lived hashed network identity; required when public creation is enabled."
+    },
+    "PushVapidPrivateKey": {
+      "Type": "String",
+      "NoEcho": true,
+      "Default": "",
+      "MaxLength": 43,
+      "AllowedPattern": "(|[A-Za-z0-9_-]{43})",
+      "Description": "Optional P-256 private value (base64url) that signs notifications passed to browser push services. Empty turns notifications off."
+    },
+    "PushContact": {
+      "Type": "String",
+      "Default": "",
+      "MaxLength": 200,
+      "AllowedPattern": "(|mailto:[^\\s@]+@[^\\s@]+|https://\\S+)",
+      "Description": "Contact address the push services may use about notifications; required with PushVapidPrivateKey."
+    },
+    "SiteOwnerKey": {
+      "Type": "String",
+      "NoEcho": true,
+      "Default": "",
+      "MaxLength": 128,
+      "AllowedPattern": "(|[A-Za-z0-9_-]{43,128})",
+      "Description": "Optional secret that opens the site owner's page (reports and the switch). Empty turns the owner page off."
+    },
+    "SiteContact": {
+      "Type": "String",
+      "Default": "",
+      "MaxLength": 254,
+      "Description": "Optional contact email address shown on the About and House rules pages."
+    },
+    "SiteCompanyNumber": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "(|[A-Z0-9]{8})",
+      "Description": "Optional company number shown on the About page."
+    },
+    "SiteCompanyPlace": {
+      "Type": "String",
+      "Default": "",
+      "AllowedValues": ["", "England and Wales", "Wales", "Scotland", "Northern Ireland"],
+      "Description": "Optional part of the United Kingdom the company is registered in, shown on the About page."
+    },
+    "SiteCompanyOffice": {
+      "Type": "String",
+      "Default": "",
+      "MaxLength": 200,
+      "Description": "Optional registered office address shown on the About page."
+    },
+    "ReportEmailTo": {
+      "Type": "String",
+      "Default": "",
+      "AllowedValues": ["", "report-owner@example.invalid"],
+      "Description": "Verified mailbox that receives report alerts. Empty disables report email."
+    },
+    "ReportEmailFrom": {
+      "Type": "String",
+      "Default": "",
+      "AllowedValues": ["", "report-owner@example.invalid"],
+      "Description": "Verified sender mailbox for report alerts. Empty disables report email."
+    },
+    "AudioDeliveryPolicyJson": {
+      "Type": "String",
+      "Default": "",
+      "MaxLength": 2048,
+      "Description": "Optional versioned live-audio selection policy JSON. Empty uses defaults; unsupported or invalid settings disable optional audio renditions."
+    },
+    "PilotTurnChannelArn": {
+      "Type": "String",
+      "Default": "",
+      "MaxLength": 1024,
+      "AllowedPattern": "(|arn:[a-z0-9-]+:kinesisvideo:[a-z0-9-]+:[0-9]{12}:channel/[a-zA-Z0-9_.-]+/[0-9]+)",
+      "Description": "Optional same-region existing Kinesis signaling channel ARN for temporary TURN credentials."
+    },
+    "OpenaiKey": {
+      "Type": "String",
+      "NoEcho": true,
+      "Default": "",
+      "MaxLength": 512,
+      "Description": "Optional server-only OpenAI project credential; free credit grant must be verified separately."
+    },
+    "OpenaiCreditGrantJson": {
+      "Type": "String",
+      "Default": "",
+      "MaxLength": 1024,
+      "Description": "Verified grant id, startMs, endMs and budgetMicroUsd (max 190000000). No automatic reset."
+    },
+    "OpenaiFreeCreditsOnly": {
+      "Type": "String",
+      "Default": "false",
+      "AllowedValues": [
+        "false",
+        "true"
+      ],
+      "Description": "Enable only after checking free balance, no Auto Recharge, and no unrelated usage of this allowance."
+    },
+    "MediaLadderEnabled": {
+      "Type": "String",
+      "AllowedValues": [
+        "false",
+        "true"
+      ],
+      "Default": "false"
+    },
+    "MediaLadderRegion": {
+      "Type": "String",
+      "Default": "eu-west-1"
+    },
+    "MediaLadderBucket": {
+      "Type": "String",
+      "Default": ""
+    },
+    "MediaLadderQueueUrl": {
+      "Type": "String",
+      "Default": ""
+    },
+    "MediaLadderResultTable": {
+      "Type": "String",
+      "Default": ""
+    },
+    "MediaLadderStateTable": {
+      "Type": "String",
+      "Default": ""
+    },
+    "MediaLadderPolicyArn": {
+      "Type": "String",
+      "Default": ""
+    }
+  },
+  "Resources": {
+    "State": {
+      "Type": "AWS::DynamoDB::Table",
+      "Properties": {
+        "BillingMode": "PAY_PER_REQUEST",
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "pk",
+            "AttributeType": "S"
+          },
+          {
+            "AttributeName": "listedDirectory",
+            "AttributeType": "S"
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "pk",
+            "KeyType": "HASH"
+          }
+        ],
+        "GlobalSecondaryIndexes": [
+          {
+            "IndexName": "ListedRooms",
+            "KeySchema": [
+              {
+                "AttributeName": "listedDirectory",
+                "KeyType": "HASH"
+              }
+            ],
+            "Projection": {
+              "ProjectionType": "KEYS_ONLY"
+            }
+          }
+        ],
+        "TimeToLiveSpecification": {
+          "AttributeName": "ttl",
+          "Enabled": true
+        },
+        "SSESpecification": {
+          "SSEEnabled": true
+        }
+      }
+    },
+    "WsApi": {
+      "Type": "AWS::ApiGatewayV2::Api",
+      "Properties": {
+        "Name": {
+          "Fn::Sub": "${AWS::StackName}-control"
+        },
+        "ProtocolType": "WEBSOCKET",
+        "RouteSelectionExpression": "$request.body.type"
+      }
+    },
+    "Role": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "isolated-control",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "SendReportAlertsToOwnerMailbox",
+                  "Effect": "Allow",
+                  "Action": "ses:SendEmail",
+                  "Resource": [
+                    {"Fn::Sub": "arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/report-owner@example.invalid"},
+                    {"Fn::Sub": "arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/example.invalid"}
+                  ],
+                  "Condition": {
+                    "StringEquals": {"ses:FromAddress": "report-owner@example.invalid"},
+                    "ForAllValues:StringEquals": {"ses:Recipients": ["report-owner@example.invalid"]},
+                    "Null": {"ses:Recipients": "false"}
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:GetItem",
+                    "dynamodb:PutItem",
+                    "dynamodb:DeleteItem",
+                    "dynamodb:ConditionCheckItem"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "State",
+                      "Arn"
+                    ]
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:Query"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "${State.Arn}/index/ListedRooms"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "execute-api:ManageConnections"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${WsApi}/pilot/*/@connections/*"
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}-control:*"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "Fn::If": [
+              "TurnEnabled",
+              {
+                "PolicyName": "turn-credentials",
+                "PolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Action": [
+                        "kinesisvideo:GetSignalingChannelEndpoint",
+                        "kinesisvideo:GetIceServerConfig"
+                      ],
+                      "Resource": {
+                        "Ref": "PilotTurnChannelArn"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "Ref": "AWS::NoValue"
+              }
+            ]
+          }
+        ],
+        "ManagedPolicyArns": {
+          "Fn::If": [
+            "HasMediaLadderPolicy",
+            [
+              {
+                "Ref": "MediaLadderPolicyArn"
+              }
+            ],
+            {
+              "Ref": "AWS::NoValue"
+            }
+          ]
+        }
+      }
+    },
+    "Log": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${AWS::StackName}-control"
+        },
+        "RetentionInDays": 7
+      }
+    },
+    "Function": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "${AWS::StackName}-control"
+        },
+        "Role": {
+          "Fn::GetAtt": [
+            "Role",
+            "Arn"
+          ]
+        },
+        "Runtime": "nodejs22.x",
+        "Handler": "aws-control.handler",
+        "MemorySize": 256,
+        "Timeout": 15,
+        "ReservedConcurrentExecutions": 10,
+        "Code": {
+          "S3Bucket": {
+            "Ref": "ArtifactBucket"
+          },
+          "S3Key": {
+            "Ref": "ArtifactKey"
+          }
+        },
+        "Environment": {
+          "Variables": {
+            "TABLE_NAME": {
+              "Ref": "State"
+            },
+            "PILOT_CREATE_SECRET": {
+              "Ref": "CreateSecret"
+            },
+            "SIGNAL_URL": {
+              "Fn::Sub": "wss://${WsApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/pilot"
+            },
+            "WS_ENDPOINT": {
+              "Fn::Sub": "https://${WsApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/pilot"
+            },
+            "PILOT_HOLDER_LOOKUP": {
+              "Ref": "HolderLookupEnabled"
+            },
+            "PILOT_DELIVERY_POLICY_JSON": {
+              "Ref": "DeliveryPolicyJson"
+            },
+            "PILOT_ICE_SERVERS": {
+              "Ref": "IceServers"
+            },
+            "PILOT_COMMENTARY_URL": {
+              "Fn::GetAtt": [
+                "AiUrl",
+                "FunctionUrl"
+              ]
+            },
+            "PILOT_COMMENTARY_ENABLED": {
+              "Fn::If": [
+                "HasAiKey",
+                "true",
+                "false"
+              ]
+            },
+            "ADDITIONAL_FRONTEND_ORIGINS": {
+              "Ref": "AdditionalFrontendOrigins"
+            },
+            "PUBLIC_CREATION_ENABLED": {
+              "Ref": "PublicCreationEnabled"
+            },
+            "PUBLIC_IDENTITY_SECRET": {
+              "Ref": "PublicIdentitySecret"
+            },
+            "PUSH_VAPID_PRIVATE_KEY": {
+              "Ref": "PushVapidPrivateKey"
+            },
+            "PUSH_CONTACT": {
+              "Ref": "PushContact"
+            },
+            "SITE_OWNER_KEY": {
+              "Ref": "SiteOwnerKey"
+            },
+            "SITE_CONTACT": {
+              "Ref": "SiteContact"
+            },
+            "SITE_COMPANY_NUMBER": {
+              "Ref": "SiteCompanyNumber"
+            },
+            "SITE_COMPANY_PLACE": {
+              "Ref": "SiteCompanyPlace"
+            },
+            "SITE_COMPANY_OFFICE": {
+              "Ref": "SiteCompanyOffice"
+            },
+            "REPORT_EMAIL_TO": {
+              "Ref": "ReportEmailTo"
+            },
+            "REPORT_EMAIL_FROM": {
+              "Ref": "ReportEmailFrom"
+            },
+            "PILOT_AUDIO_DELIVERY_POLICY_JSON": {
+              "Ref": "AudioDeliveryPolicyJson"
+            },
+            "PILOT_TURN_CHANNEL_ARN": {
+              "Ref": "PilotTurnChannelArn"
+            },
+            "MEDIA_LADDER_ENABLED": {
+              "Ref": "MediaLadderEnabled"
+            },
+            "MEDIA_LADDER_REGION": {
+              "Ref": "MediaLadderRegion"
+            },
+            "MEDIA_LADDER_BUCKET": {
+              "Ref": "MediaLadderBucket"
+            },
+            "MEDIA_LADDER_QUEUE_URL": {
+              "Ref": "MediaLadderQueueUrl"
+            },
+            "MEDIA_LADDER_RESULT_TABLE": {
+              "Ref": "MediaLadderResultTable"
+            },
+            "MEDIA_LADDER_STATE_TABLE": {
+              "Ref": "MediaLadderStateTable"
+            }
+          }
+        }
+      }
+    },
+    "FunctionUrl": {
+      "Type": "AWS::Lambda::Url",
+      "Properties": {
+        "TargetFunctionArn": {
+          "Fn::GetAtt": [
+            "Function",
+            "Arn"
+          ]
+        },
+        "AuthType": "NONE",
+        "InvokeMode": "BUFFERED"
+      }
+    },
+    "UrlPermission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "Function"
+        },
+        "Action": "lambda:InvokeFunctionUrl",
+        "Principal": "*",
+        "FunctionUrlAuthType": "NONE"
+      }
+    },
+    "InvokeViaUrlPermission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "Function"
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "*",
+        "InvokedViaFunctionUrl": true
+      }
+    },
+    "Integration": {
+      "Type": "AWS::ApiGatewayV2::Integration",
+      "Properties": {
+        "ApiId": {
+          "Ref": "WsApi"
+        },
+        "IntegrationType": "AWS_PROXY",
+        "IntegrationUri": {
+          "Fn::Sub": "arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${Function.Arn}/invocations"
+        }
+      }
+    },
+    "ConnectRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "WsApi"
+        },
+        "RouteKey": "$connect",
+        "AuthorizationType": "NONE",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "Integration"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "DisconnectRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "WsApi"
+        },
+        "RouteKey": "$disconnect",
+        "AuthorizationType": "NONE",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "Integration"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "DefaultRoute": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "WsApi"
+        },
+        "RouteKey": "$default",
+        "AuthorizationType": "NONE",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "Integration"
+              }
+            ]
+          ]
+        }
+      }
+    },
+    "Stage": {
+      "Type": "AWS::ApiGatewayV2::Stage",
+      "Properties": {
+        "ApiId": {
+          "Ref": "WsApi"
+        },
+        "StageName": "pilot",
+        "AutoDeploy": true,
+        "DefaultRouteSettings": {
+          "ThrottlingBurstLimit": 60,
+          "ThrottlingRateLimit": 20,
+          "DetailedMetricsEnabled": false,
+          "LoggingLevel": "OFF",
+          "DataTraceEnabled": false
+        }
+      }
+    },
+    "ApiPermission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "Function"
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Sub": "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${WsApi}/*"
+        }
+      }
+    },
+    "AiRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "text-commentary-only",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:GetItem",
+                    "dynamodb:ConditionCheckItem"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "State",
+                      "Arn"
+                    ]
+                  },
+                  "Condition": {
+                    "ForAllValues:StringLike": {
+                      "dynamodb:LeadingKeys": [
+                        "ROOM#*",
+                        "AI_PROVIDER_OPENAI#*"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:GetItem",
+                    "dynamodb:PutItem"
+                  ],
+                  "Resource": {
+                    "Fn::GetAtt": [
+                      "State",
+                      "Arn"
+                    ]
+                  },
+                  "Condition": {
+                    "ForAllValues:StringLike": {
+                      "dynamodb:LeadingKeys": [
+                        "AI_REQ#*",
+                        "AI_CREDIT_GRANT#*",
+                        "AI_PROVIDER_OPENAI#*"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AWS::StackName}-commentary:*"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "AiLog": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": {
+          "Fn::Sub": "/aws/lambda/${AWS::StackName}-commentary"
+        },
+        "RetentionInDays": 7
+      }
+    },
+    "AiFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "FunctionName": {
+          "Fn::Sub": "${AWS::StackName}-commentary"
+        },
+        "Role": {
+          "Fn::GetAtt": [
+            "AiRole",
+            "Arn"
+          ]
+        },
+        "Runtime": "nodejs22.x",
+        "Handler": "ai-commentary.handler",
+        "MemorySize": 256,
+        "Timeout": 20,
+        "Code": {
+          "S3Bucket": {
+            "Ref": "ArtifactBucket"
+          },
+          "S3Key": {
+            "Ref": "ArtifactKey"
+          }
+        },
+        "Environment": {
+          "Variables": {
+            "TABLE_NAME": {
+              "Ref": "State"
+            },
+            "FRONTEND_ORIGIN": {
+              "Ref": "AiFrontendOrigin"
+            },
+            "DEEPSEEK_API_KEY": {
+              "Ref": "DeepseekKey"
+            },
+            "ADDITIONAL_FRONTEND_ORIGINS": {
+              "Ref": "AdditionalFrontendOrigins"
+            },
+            "OPENAI_API_KEY": {
+              "Ref": "OpenaiKey"
+            },
+            "OPENAI_CREDIT_GRANT_JSON": {
+              "Ref": "OpenaiCreditGrantJson"
+            },
+            "OPENAI_FREE_CREDITS_ONLY": {
+              "Ref": "OpenaiFreeCreditsOnly"
+            }
+          }
+        }
+      }
+    },
+    "AiUrl": {
+      "Type": "AWS::Lambda::Url",
+      "Properties": {
+        "TargetFunctionArn": {
+          "Ref": "AiFunction"
+        },
+        "AuthType": "NONE",
+        "InvokeMode": "BUFFERED"
+      }
+    },
+    "AiUrlPermission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "AiFunction"
+        },
+        "Action": "lambda:InvokeFunctionUrl",
+        "Principal": "*",
+        "FunctionUrlAuthType": "NONE"
+      }
+    },
+    "AiInvokeViaUrlPermission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "AiFunction"
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "*",
+        "InvokedViaFunctionUrl": true
+      }
+    }
+  },
+  "Outputs": {
+    "FrontendUrl": {
+      "Value": {
+        "Fn::GetAtt": [
+          "FunctionUrl",
+          "FunctionUrl"
+        ]
+      }
+    },
+    "SignalUrl": {
+      "Value": {
+        "Fn::Sub": "wss://${WsApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/pilot"
+      }
+    }
+  },
+  "Rules": {
+    "ReportEmailAddressesPaired": {
+      "Assertions": [
+        {
+          "Assert": {"Fn::Equals": [{"Ref": "ReportEmailTo"}, {"Ref": "ReportEmailFrom"}]},
+          "AssertDescription": "Set both report email addresses to the verified mailbox or leave both empty."
+        }
+      ]
+    }
+  },
+  "Conditions": {
+    "TurnEnabled": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "PilotTurnChannelArn"
+            },
+            ""
+          ]
+        }
+      ]
+    },
+    "HasDeepseekKey": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "DeepseekKey"
+            },
+            ""
+          ]
+        }
+      ]
+    },
+    "HasOpenaiKey": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "OpenaiKey"
+            },
+            ""
+          ]
+        }
+      ]
+    },
+    "HasAiKey": {
+      "Fn::Or": [
+        {
+          "Condition": "HasDeepseekKey"
+        },
+        {
+          "Condition": "HasOpenaiKey"
+        }
+      ]
+    },
+    "HasMediaLadderPolicy": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "MediaLadderPolicyArn"
+            },
+            ""
+          ]
+        }
+      ]
+    }
+  }
+}

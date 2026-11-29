@@ -1,0 +1,11 @@
+# Transcript passages
+
+The room continues to receive, authenticate, retain and correct each v1 transcript excerpt independently. The timeline may display several successive excerpts in a single passage without changing those records or the evidence used by AI commentary. Each excerpt keeps its own time range, full text and host correction control.
+
+A multi-excerpt passage has at most 12 members and spans at most 60 seconds. A single accepted excerpt is always shown in full, even if it exceeds that span. New excerpts join only when room and source key match, offsets advance without overlap, and the gap is at most ten seconds. Each positive gap is labelled “No excerpt for” its approximate duration; this does not claim silence. A larger gap, backward offset, overlap, source change or room change starts a new passage. Chat and media arrivals do not force a split. The underlying transcript store and presentation retain at most 200 excerpt references.
+
+V1 offsets do not identify a capture epoch or attest complete speech. The interface therefore labels these as automatic audio excerpts and warns that speech may be missing or wrong and offsets can restart. A group does not assert continuous audio, a match event, or a link between excerpts beyond their local presentation order.
+
+### Conservative social-feed fragments
+
+In the social feed, unfinished text, an automatic correction cue, or repetitive speech needing review remains source text rather than a factual summary. A fragment appears in a clip's expandable details only when current signed position records bind both subjects to the same room, source and recording and exactly one clip contains the excerpt's entire uncertainty interval. Otherwise it remains in “More from the programme”. Complete ordinary passages remain standalone cards. The placement describes overlapping recording time, not an identified event or a correction of a particular earlier claim; the protocol does not carry that prior-post relationship. Position availability is currently limited to sources participating in the existing programme-position protocol, so unpositioned or ambiguous excerpts remain unlinked. Recognition confidence, names, scores and semantic correctness are not inferred. The original text is available for review or an authorised correction.
