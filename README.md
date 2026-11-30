@@ -6,6 +6,8 @@
 
 [Open Same End](https://www.sameend.com/) · [Report an issue](https://github.com/ezzye/same-end-source/issues/new) · [Build from source](BUILD.md) · [MIT licence](LICENSE)
 
+**Keep a room available from Android.** Room Keeper can serve saved posts while your phone’s screen is off. [Download the signed APK and follow the setup guide](https://github.com/ezzye/same-end-source/releases/tag/keeper-android-v0.1.1#install-and-use-on-android).
+
 Same End is an alpha for supporter groups, friends and family. Guests join in a browser. New rooms are lasting pages on their owner's devices: start with chat, add a programme tab, and keep or remove posts over time. A sharing laptop turns a selected tab into finite video, audio and picture posts with source-related words. The host shares one tab. Guests watch, post, reply and pass verified media to other guests. Football, boxing and film/TV drama have programme profiles in the published frontend; their editorial and device acceptance remains separately scoped below. The **DeepSeek Editor** turns permitted source words into signed, source-linked reports and can develop a post marked **Updated** as the story unfolds.
 
 **Preparation is automatic; playback is your choice.** Joining, scrolling, new posts, upgrades, reopening and another post ending do not start sound or video. Press **Play** on the post you want. A richer representation upgrades the same moment, rather than creating another card or taking over your listening. **Catch up** offers a source-linked selection from posts your device has received, with corrections and gaps kept visible; opening it does not start playback or invent missing play.
